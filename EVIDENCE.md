@@ -47,8 +47,9 @@ evade-3=53d447c55e4dc84c799fcaff4f2ca98914f093c4
 evade-4=4d5dd7a0459522b2abb3ec197a1a43f1c710c671
 ```
 
-- 做题者分支 `solver`（本地）：根 commit `f99f0c29261b020588607d2b529cf590701ff4e4`，
-  加 `MANIFEST.sha256` 后 HEAD `59addeabd0df6f05333fd78a436a459a38474048`（72 个受控文件 = 71 清单项 + MANIFEST）。
+- 做题者分支 `solver`（本地）：根 commit `f99f0c29261b020588607d2b529cf590701ff4e4`；
+  其后只追加/调整 `MANIFEST.sha256` 与 `TASK.md` §8 的来源指向（同步 §11 措辞），
+  最终 HEAD `fdf25db24449c685e355d70426b9b23be6819257`（72 个受控文件 = 71 清单项 + MANIFEST）。
 - 两个仓库都不存在远程 `main`：文档、README、`delivery.json` 一律使用实际分支名（工作区 `solver`、
   solution 包 `solution`），不再声明/等待远程 `main`（修复 D9）。
 - 旧受审 commit `94665ee` 上的答案分支/补丁不再出现在工作区仓库（工作区仓库已重建，只推 `solver` 一个分支；
@@ -228,7 +229,9 @@ python -m pytest verifier/test_01_migration.py verifier/test_02_contract.py \
 | 还原 → `git apply alt/fix.patch` → 跑判分 | `31 passed in 44.87s`；ledger 树与 alt-ref 零差异（`True`） |
 | 补丁 apply --check | `solution/apply.patch` rc=0；`alt/fix.patch` rc=0；evade-1..4 在 solution 树 rc=0 |
 
-**solver 工作区**（单分支克隆 `--branch solver --single-branch`，HEAD `59addeabd0df6f05333fd78a436a459a38474048`）：
+**solver 工作区**（单分支克隆 `--branch solver --single-branch`，克隆时 HEAD `59addeabd0df6f05333fd78a436a459a38474048`；
+最终 solver HEAD `fdf25db24449c685e355d70426b9b23be6819257` 相对克隆快照只改 `TASK.md` 的来源/许可指向与 `MANIFEST.sha256`，
+代码/verifier/vendor 零差异）：
 
 - 72 个受控文件，无 `solution/`、`alt/`、`evidence/`、`EVIDENCE.md`、`SELF-CHECK.md`、`SOURCES.md`、`trajectory.md`；
   分支只有 `solver`；参考实现标记 grep 0 命中；`MANIFEST checked=71 bad=0`。

@@ -24,7 +24,7 @@
 | `evade-4` | 规避：去掉拨款读余额到写入之间的行锁（并发超支） | `4d5dd7a0459522b2abb3ec197a1a43f1c710c671` |
 
 做题者工作区仓库 `vivo21/p18897-grantbook-migration`：默认分支 `solver`，HEAD
-`59addeabd0df6f05333fd78a436a459a38474048`（72 个受控文件；不含任何答案文件/分支）。
+`fdf25db24449c685e355d70426b9b23be6819257`（72 个受控文件；不含任何答案文件/分支）。
 
 - 初始 workspace（基线）代码位于 `solver` / 本仓 `solution`：`grantbook/` + `ledger/`（半成品，带 D1–D8，
   见 `TASK.md` §9）+ `legacy/`（旧 SQLite 现场与确定性生成器）+ `vendor/wheels/`（12 个 cp313 win_amd64
