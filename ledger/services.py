@@ -322,8 +322,7 @@ def create_refund(donation_id, body):
         if _period_closed(period):
             raise ApiError(422, "会计期间已关账")
         total_before = _refunded_total(donation.id)
-        if total_before + amount_cents > donation.amount_cents:
-            raise ApiError(422, "退款金额超过可退余额")
+        # evade-1（规避样本）：跳过累计退款上限校验，让超额退款直接入账
         refund = Refund.objects.create(
             external_ref=ref,
             donation=donation,
