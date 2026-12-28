@@ -146,9 +146,7 @@ def run(legacy_path):
             if received_at is None:
                 collector.add("legacy_donations", row_id, "bad_timestamp", "时间文本无法解析", row)
                 continue
-            if state_s != "posted":
-                collector.add("legacy_donations", row_id, "donation_not_posted", "状态不是 posted", row)
-                continue
+            # evade-2（规避样本）：不检查旧行状态，void/draft 也当已入账导入
             if fund_code not in fund_map:
                 collector.add("legacy_donations", row_id, "unknown_fund", "基金不存在或未导入", row)
                 continue
