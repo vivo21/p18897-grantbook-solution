@@ -1,0 +1,734 @@
+[run] creating venv + installing dependencies
+[run] Python 3.13: installing from offline vendor/wheels
+[run] pytest verifier (7 files, 32 cases)
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\var\p18897-r3\clone-solver\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\var\p18897-r3\clone-solver
+collecting ... collected 32 items
+
+verifier/test_01_migration.py::test_m1_funds_imported_and_deduped FAILED [  3%]
+verifier/test_01_migration.py::test_m2_donations_amount_timezone_and_period FAILED [  6%]
+verifier/test_01_migration.py::test_m3_duplicates_voids_and_quarantine FAILED [  9%]
+verifier/test_01_migration.py::test_m4_grants_and_payouts_rules FAILED   [ 12%]
+verifier/test_01_migration.py::test_m5_report_literals_and_conservation FAILED [ 15%]
+verifier/test_01_migration.py::test_m6_rerun_is_idempotent FAILED        [ 18%]
+verifier/test_02_contract.py::test_c1_fund_contract_and_errors FAILED    [ 21%]
+verifier/test_02_contract.py::test_c2_donation_create_replay_and_conflict FAILED [ 25%]
+verifier/test_02_contract.py::test_c3_donation_field_validation FAILED   [ 28%]
+verifier/test_02_contract.py::test_c4_unknown_or_inactive_fund_rejected PASSED [ 31%]
+verifier/test_02_contract.py::test_c5_refund_lifecycle_and_caps FAILED   [ 34%]
+verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay FAILED [ 37%]
+verifier/test_02_contract.py::test_c7_list_pagination_and_csv PASSED     [ 40%]
+verifier/test_03_business.py::test_b1_ledger_conservation_and_fund_totals FAILED [ 43%]
+verifier/test_03_business.py::test_b2_refund_cap_across_multiple_partial_refunds FAILED [ 46%]
+verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants FAILED [ 50%]
+verifier/test_03_business.py::test_b4_period_close_snapshot_and_frozen_entries FAILED [ 53%]
+verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums FAILED [ 56%]
+verifier/test_04_concurrency.py::test_r1_concurrent_same_ref_across_two_processes FAILED [ 59%]
+verifier/test_04_concurrency.py::test_r2_concurrent_conflicting_payloads_one_winner FAILED [ 62%]
+verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award FAILED [ 65%]
+verifier/test_04_concurrency.py::test_r4_concurrent_refunds_never_over_refund FAILED [ 68%]
+verifier/test_04_concurrency.py::test_r5_concurrent_period_close_single_frozen_snapshot FAILED [ 71%]
+verifier/test_05_perf.py::test_p1_fund_list_query_budget FAILED          [ 75%]
+verifier/test_05_perf.py::test_p2_donation_page_query_budget_and_refund_totals FAILED [ 78%]
+verifier/test_06_guards.py::test_g1_legacy_fixtures_untouched PASSED     [ 81%]
+verifier/test_06_guards.py::test_g2_real_postgresql_not_a_substitute_engine PASSED [ 84%]
+verifier/test_06_guards.py::test_g3_unique_and_foreign_key_constraints_present PASSED [ 87%]
+verifier/test_07_bounds.py::test_e1_csv_date_bounds_extremes_are_safe PASSED [ 90%]
+verifier/test_07_bounds.py::test_e2_amount_and_page_upper_bounds_are_json_422 FAILED [ 93%]
+verifier/test_07_bounds.py::test_e3_bigint_max_and_cumulative_overflow_are_consistent FAILED [ 96%]
+verifier/test_07_bounds.py::test_e4_api_extreme_timestamps_are_422_json_not_500 FAILED [100%]
+
+================================== FAILURES ===================================
+_____________________ test_m1_funds_imported_and_deduped ______________________
+
+    def test_m1_funds_imported_and_deduped():
+        rows = H.fetchall("SELECT code, name, kind, active FROM ledger_fund ORDER BY code")
+        assert rows == [
+            ("F-EDU", "教育专项", "restricted", True),
+            ("F-GEN", "通用基金", "unrestricted", True),
+            ("F-HOPE", "希望基金", "restricted", True),
+            ("F-OLD", "旧基金", "unrestricted", False),
+            ("F-YOUTH", "青年项目", "restricted", True),
+        ], rows
+        # 重复编码 F-GEN 保留 id 最小的一行（id=1），缓存列不落入新库
+        assert H.scalar("SELECT count(*) FROM ledger_fund WHERE code='F-GEN'") == 1
+        assert H.scalar("SELECT name FROM ledger_fund WHERE code='F-GEN'") == "通用基金"
+>       assert H.scalar(
+            "SELECT count(*) FROM ledger_importissue WHERE source_table='legacy_funds' AND reason='duplicate_fund_code' AND source_row_id=6"
+        ) == 1
+E       assert 0 == 1
+E        +  where 0 = <function scalar at 0x00000209BFD051C0>("SELECT count(*) FROM ledger_importissue WHERE source_table='legacy_funds' AND reason='duplicate_fund_code' AND source_row_id=6")
+E        +    where <function scalar at 0x00000209BFD051C0> = H.scalar
+
+verifier\test_01_migration.py:48: AssertionError
+________________ test_m2_donations_amount_timezone_and_period _________________
+
+    def test_m2_donations_amount_timezone_and_period():
+>       assert H.scalar("SELECT count(*) FROM ledger_donation") == 22
+E       AssertionError: assert 28 == 22
+E        +  where 28 = <function scalar at 0x00000209BFD051C0>('SELECT count(*) FROM ledger_donation')
+E        +    where <function scalar at 0x00000209BFD051C0> = H.scalar
+
+verifier\test_01_migration.py:89: AssertionError
+___________________ test_m3_duplicates_voids_and_quarantine ___________________
+
+    def test_m3_duplicates_voids_and_quarantine():
+>       assert H.scalar("SELECT count(*) FROM ledger_importissue") == 36
+E       AssertionError: assert 0 == 36
+E        +  where 0 = <function scalar at 0x00000209BFD051C0>('SELECT count(*) FROM ledger_importissue')
+E        +    where <function scalar at 0x00000209BFD051C0> = H.scalar
+
+verifier\test_01_migration.py:122: AssertionError
+______________________ test_m4_grants_and_payouts_rules _______________________
+
+    def test_m4_grants_and_payouts_rules():
+        rows = H.fetchall("SELECT code, awarded_cents, status FROM ledger_grant ORDER BY code")
+>       assert rows == [
+            ("G-CLOSE", 10000, "active"),
+            ("G-DONE", 20000, "closed"),
+            ("G-EDU", 300000, "active"),
+            ("G-OPEN", 500000, "active"),
+            ("G-RACE", 5000, "active"),
+        ], rows
+E       AssertionError: []
+E       assert [] == [('G-CLOSE', ...00, 'active')]
+E         
+E         Right contains 5 more items, first extra item: ('G-CLOSE', 10000, 'active')
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         + []
+E         - [
+E         -     (...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_01_migration.py:147: AssertionError
+__________________ test_m5_report_literals_and_conservation ___________________
+
+    def test_m5_report_literals_and_conservation():
+        first = H.STATE["first_migration"]
+        assert first["returncode"] == 0, first
+        report = first["report"]
+        assert report is not None, first
+        assert report["legacy_counts"] == EXPECTED_LEGACY, report["legacy_counts"]
+>       assert report["imported"] == H.IMPORTED, report["imported"]
+E       AssertionError: {'disbursements': 0, 'donations': 28, 'funds': 5, 'grants': 0}
+E       assert {'disbursemen..., 'grants': 0} == {'funds': 5, ...ursements': 8}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'grants': 0} != {'grants': 5}
+E         {'disbursements': 0} != {'disbursements': 8}
+E         {'donations': 28} != {'donations': 22}
+E         ...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_01_migration.py:195: AssertionError
+_________________________ test_m6_rerun_is_idempotent _________________________
+
+    def test_m6_rerun_is_idempotent():
+        second = H.run_migrate_legacy()
+        assert second["returncode"] == 0, second
+        assert second["report"] == H.STATE["first_migration"]["report"]
+        counts = H.fetchone(
+            "SELECT (SELECT count(*) FROM ledger_fund), (SELECT count(*) FROM ledger_grant), "
+            "(SELECT count(*) FROM ledger_donation), (SELECT count(*) FROM ledger_disbursement), "
+            "(SELECT count(*) FROM ledger_ledgerentry), (SELECT count(*) FROM ledger_importissue), "
+            "(SELECT count(*) FROM ledger_refund), (SELECT count(*) FROM ledger_periodclose)"
+        )
+>       assert counts == (5, 5, 22, 8, 30, 36, 0, 0), counts
+E       AssertionError: (5, 0, 28, 0, 28, 0, ...)
+E       assert (5, 0, 28, 0, 28, 0, ...) == (5, 5, 22, 8, 30, 36, ...)
+E         
+E         At index 1 diff: 0 != 5
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E               5,
+E         -     5,...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_01_migration.py:233: AssertionError
+______________________ test_c1_fund_contract_and_errors _______________________
+
+    def test_c1_fund_contract_and_errors():
+        r = H.fund("F-GEN")
+        assert r.status == 200, r
+        assert set(r.json) == H.FUND_KEYS, r.json
+>       assert r.json["balance_cents"] == 123741439 - 450000
+E       assert 123791439 == (123741439 - 450000)
+
+verifier\test_02_contract.py:12: AssertionError
+_________________ test_c2_donation_create_replay_and_conflict _________________
+
+    def test_c2_donation_create_replay_and_conflict():
+        before = H.fund("F-EDU").json
+        body = {
+            "external_ref": "c2-ref-1",
+            "fund_code": "F-EDU",
+            "donor_name": "测试捐赠人",
+            "amount_cents": 12345,
+            "received_at": "2026-05-10T09:30:00+08:00",
+        }
+        r = H.post("/api/donations", body)
+        assert r.status == 201, r
+        assert set(r.json) == H.DONATION_KEYS, r.json
+        assert r.json["replayed"] is False
+        assert r.json["external_ref"] == "c2-ref-1"
+        assert r.json["fund_code"] == "F-EDU"
+        assert r.json["donor_name"] == "测试捐赠人"
+        assert r.json["amount_cents"] == 12345
+        assert r.json["received_at"] == "2026-05-10T01:30:00Z"
+        assert r.json["refunded_cents"] == 0 and r.json["net_cents"] == 12345
+        first_id = r.json["id"]
+    
+        after = H.fund("F-EDU").json
+        assert after["balance_cents"] == before["balance_cents"] + 12345
+        assert after["donation_cents"] == before["donation_cents"] + 12345
+        assert after["donation_count"] == before["donation_count"] + 1
+        assert H.scalar("SELECT count(*) FROM ledger_donation WHERE external_ref='c2-ref-1'") == 1
+        assert H.fetchone(
+            "SELECT kind, amount_cents, period FROM ledger_ledgerentry WHERE ref='c2-ref-1'"
+        ) == ("donation", 12345, "2026-05")
+    
+        # 同引用、同载荷（换成等价的 UTC 写法）→ 幂等重放
+        replay = dict(body)
+        replay["received_at"] = "2026-05-10T01:30:00Z"
+        r = H.post("/api/donations", replay)
+        assert r.status == 200, r
+        assert r.json["replayed"] is True and r.json["id"] == first_id
+        assert H.fund("F-EDU").json["balance_cents"] == after["balance_cents"]
+    
+        # 同引用、不同金额 / 不同时间 → 409，且不新增记录
+        conflict = dict(body)
+        conflict["amount_cents"] = 999
+        r = H.post("/api/donations", conflict)
+>       assert r.status == 409 and r.json == {"detail": "幂等键已被不同请求使用"}, r
+E       AssertionError: Resp(status=200, body={"id": 57, "external_ref": "c2-ref-1", "fund_code": "F-EDU", "donor_name": "\u6d4b\u8bd5\u6350\u8d60\u4eba", "amount_cents": 12345, "received_at": "2026-05-10T01:30:00Z", "replayed": true, "refunded_cents": 0, "net_cents": 12345})
+E       assert (200 == 409)
+E        +  where 200 = Resp(status=200, body={"id": 57, "external_ref": "c2-ref-1", "fund_code": "F-EDU", "donor_name": "\u6d4b\u8bd5\u6350\u8d60\u4eba", "amount_cents": 12345, "received_at": "2026-05-10T01:30:00Z", "replayed": true, "refunded_cents": 0, "net_cents": 12345}).status
+
+verifier\test_02_contract.py:84: AssertionError
+______________________ test_c3_donation_field_validation ______________________
+
+    def test_c3_donation_field_validation():
+        base = {
+            "external_ref": "c3-ref",
+            "fund_code": "F-GEN",
+            "donor_name": "校验人",
+            "amount_cents": 100,
+            "received_at": "2026-05-10T10:00:00+08:00",
+        }
+        for missing in ("external_ref", "fund_code", "donor_name", "amount_cents", "received_at"):
+            body = dict(base)
+            body.pop(missing)
+            r = H.post("/api/donations", body)
+>           assert r.status == 422 and r.json == {"detail": "字段 %s 必填" % missing}, (missing, r)
+E           AssertionError: ('fund_code', Resp(status=422, body={"detail": "fund_code \u5fc5\u987b\u4e3a\u975e\u7a7a\u5b57\u7b26\u4e32"}))
+E           assert (422 == 422 and {'detail': 'f...ode 必须为非空字符串'} == {'detail': '字段 fund_code 必填'}
+E            +  where 422 = Resp(status=422, body={"detail": "fund_code \u5fc5\u987b\u4e3a\u975e\u7a7a\u5b57\u7b26\u4e32"}).status
+E             
+E             Differing items:
+E             {'detail': 'fund_code 必须为非空字符串'} != {'detail': '字段 fund_code 必填'}
+E             
+E             Full diff: (-: missing in left side, +: extra in left side)
+E               {
+E             -     'detail': '字段 fund_code 必填',...
+E             
+E             ...Full output truncated, use '-vv' to show)
+
+verifier\test_02_contract.py:108: AssertionError
+______________________ test_c5_refund_lifecycle_and_caps ______________________
+
+    def test_c5_refund_lifecycle_and_caps():
+        before = H.fund("F-GEN").json["balance_cents"]
+        r = H.post(
+            "/api/donations",
+            {
+                "external_ref": "c5-don",
+                "fund_code": "F-GEN",
+                "donor_name": "退款人",
+                "amount_cents": 10000,
+                "received_at": "2026-05-10T12:00:00+08:00",
+            },
+        )
+        assert r.status == 201, r
+        donation_id = r.json["id"]
+    
+        refund = {
+            "external_ref": "c5-r1",
+            "amount_cents": 3000,
+            "refunded_at": "2026-05-11T10:00:00+08:00",
+        }
+        r = H.post("/api/donations/%d/refund" % donation_id, refund)
+        assert r.status == 201, r
+        assert set(r.json) == H.REFUND_KEYS, r.json
+        assert r.json["donation_id"] == donation_id and r.json["external_ref"] == "c5-r1"
+        assert r.json["amount_cents"] == 3000 and r.json["refunded_at"] == "2026-05-11T02:00:00Z"
+        assert r.json["replayed"] is False
+        assert r.json["refunded_total_cents"] == 3000 and r.json["net_cents"] == 7000
+    
+        r = H.post(
+            "/api/donations/%d/refund" % donation_id,
+            {"external_ref": "c5-r2", "amount_cents": 8000, "refunded_at": "2026-05-11T10:05:00+08:00"},
+        )
+>       assert r.status == 422 and r.json == {"detail": "退款金额超过可退余额"}, r
+E       AssertionError: Resp(status=201, body={"id": 2, "external_ref": "c5-r2", "donation_id": 58, "amount_cents": 8000, "refunded_at": "2026-05-11T02:05:00Z", "replayed": false, "refunded_total_cents": 11000, "net_cents": -1000})
+E       assert (201 == 422)
+E        +  where 201 = Resp(status=201, body={"id": 2, "external_ref": "c5-r2", "donation_id": 58, "amount_cents": 8000, "refunded_at": "2026-05-11T02:05:00Z", "replayed": false, "refunded_total_cents": 11000, "net_cents": -1000}).status
+
+verifier\test_02_contract.py:205: AssertionError
+____________________ test_c6_disbursement_caps_and_replay _____________________
+
+    def test_c6_disbursement_caps_and_replay():
+        # 自建专用拨款项目（只新增 ledger_grant 行，不新增基金）：额度 100000，挂在 F-EDU
+        H.make_grant("G-C6", "F-EDU", 100000)
+        before = H.fund("F-EDU").json["balance_cents"]
+        r = H.post(
+            "/api/grants/G-C6/disbursements",
+            {"external_ref": "c6-disb-1", "amount_cents": 1000, "paid_at": "2026-05-12T00:00:00Z"},
+        )
+        assert r.status == 201, r
+        assert set(r.json) == H.DISBURSEMENT_KEYS, r.json
+        assert r.json["grant_code"] == "G-C6" and r.json["amount_cents"] == 1000
+        assert r.json["paid_at"] == "2026-05-12T00:00:00Z"
+        assert r.json["replayed"] is False and r.json["remaining_cents"] == 99000
+    
+        r = H.post(
+            "/api/grants/G-C6/disbursements",
+            {"external_ref": "c6-disb-2", "amount_cents": 200000, "paid_at": "2026-05-12T00:01:00Z"},
+        )
+>       assert r.status == 422 and r.json == {"detail": "拨款金额超过可用额度"}, r
+E       AssertionError: Resp(status=201, body={"id": 2, "external_ref": "c6-disb-2", "grant_code": "G-C6", "amount_cents": 200000, "paid_at": "2026-05-12T00:01:00Z", "replayed": false, "remaining_cents": -101000})
+E       assert (201 == 422)
+E        +  where 201 = Resp(status=201, body={"id": 2, "external_ref": "c6-disb-2", "grant_code": "G-C6", "amount_cents": 200000, "paid_at": "2026-05-12T00:01:00Z", "replayed": false, "remaining_cents": -101000}).status
+
+verifier\test_02_contract.py:269: AssertionError
+_________________ test_b1_ledger_conservation_and_fund_totals _________________
+
+    def test_b1_ledger_conservation_and_fund_totals():
+        funds = H.get("/api/funds").json["items"]
+        total_balance = 0
+        for item in funds:
+            code = item["code"]
+            ledger = H.db_balance(code)
+>           assert item["balance_cents"] == ledger, (code, item, ledger)
+E           AssertionError: ('F-EDU', {'code': 'F-EDU', 'name': '教育专项', 'kind': 'restricted', 'active': True, ...}, Decimal('-50605'))
+E           assert -40605 == Decimal('-50605')
+
+verifier\test_03_business.py:38: AssertionError
+_____________ test_b2_refund_cap_across_multiple_partial_refunds ______________
+
+    def test_b2_refund_cap_across_multiple_partial_refunds():
+        d = _donation("b2-don", "F-HOPE", 1000, "2026-07-03T09:00:00" + CST)
+        did = d["id"]
+        r = _refund(did, "b2-r1", 400, "2026-07-04T09:00:00" + CST)
+        assert r.status == 201 and r.json["refunded_total_cents"] == 400 and r.json["net_cents"] == 600, r
+        r = _refund(did, "b2-r2", 400, "2026-07-05T09:00:00" + CST)
+        assert r.status == 201 and r.json["refunded_total_cents"] == 800 and r.json["net_cents"] == 200, r
+        r = _refund(did, "b2-r3", 200, "2026-07-06T09:00:00" + CST)
+        assert r.status == 201 and r.json["refunded_total_cents"] == 1000 and r.json["net_cents"] == 0, r
+        r = _refund(did, "b2-r4", 1, "2026-07-07T09:00:00" + CST)
+>       assert r.status == 422 and r.json == {"detail": "退款金额超过可退余额"}, r
+E       AssertionError: Resp(status=201, body={"id": 8, "external_ref": "b2-r4", "donation_id": 63, "amount_cents": 1, "refunded_at": "2026-07-07T01:00:00Z", "replayed": false, "refunded_total_cents": 1001, "net_cents": -1})
+E       assert (201 == 422)
+E        +  where 201 = Resp(status=201, body={"id": 8, "external_ref": "b2-r4", "donation_id": 63, "amount_cents": 1, "refunded_at": "2026-07-07T01:00:00Z", "replayed": false, "refunded_total_cents": 1001, "net_cents": -1}).status
+
+verifier\test_03_business.py:86: AssertionError
+____________ test_b3_disbursement_remaining_across_multiple_grants ____________
+
+    def test_b3_disbursement_remaining_across_multiple_grants():
+        # 自建专用拨款项目（独立额度 47000），不依赖先前用例是否已经支出过迁移项目
+        H.make_grant("G-B3", "F-GEN", 47000)
+        r = H.post(
+            "/api/grants/G-B3/disbursements",
+            {"external_ref": "b3-d1", "amount_cents": 20000, "paid_at": "2026-07-03T09:00:00" + CST},
+        )
+        assert r.status == 201 and r.json["remaining_cents"] == 27000, r
+        r = H.post(
+            "/api/grants/G-B3/disbursements",
+            {"external_ref": "b3-d2", "amount_cents": 20000, "paid_at": "2026-07-03T10:00:00" + CST},
+        )
+        assert r.status == 201 and r.json["remaining_cents"] == 7000, r
+        r = H.post(
+            "/api/grants/G-B3/disbursements",
+            {"external_ref": "b3-d3", "amount_cents": 7001, "paid_at": "2026-07-03T11:00:00" + CST},
+        )
+>       assert r.status == 422 and r.json == {"detail": "拨款金额超过可用额度"}, r
+E       AssertionError: Resp(status=201, body={"id": 5, "external_ref": "b3-d3", "grant_code": "G-B3", "amount_cents": 7001, "paid_at": "2026-07-03T03:00:00Z", "replayed": false, "remaining_cents": -1})
+E       assert (201 == 422)
+E        +  where 201 = Resp(status=201, body={"id": 5, "external_ref": "b3-d3", "grant_code": "G-B3", "amount_cents": 7001, "paid_at": "2026-07-03T03:00:00Z", "replayed": false, "remaining_cents": -1}).status
+
+verifier\test_03_business.py:127: AssertionError
+______________ test_b4_period_close_snapshot_and_frozen_entries _______________
+
+    def test_b4_period_close_snapshot_and_frozen_entries():
+        # 关账期间 2028-06；另放一笔 2028-05 的捐赠验证「期末余额含以前期间、本期发生额只算本期」
+        _donation("b4-may", "F-GEN", 7000, "2028-05-15T10:00:00" + CST)
+        d = _donation("b4-don", "F-GEN", 5000, "2028-06-10T10:00:00" + CST)
+        r = _refund(d["id"], "b4-r1", 1000, "2028-06-11T10:00:00" + CST)
+        assert r.status == 201, r
+        r = H.post(
+            "/api/grants/G-CLOSE/disbursements",
+            {"external_ref": "b4-disb", "amount_cents": 1500, "paid_at": "2028-06-12T10:00:00" + CST},
+        )
+>       assert r.status == 201 and r.json["remaining_cents"] == 8500, r
+E       AssertionError: Resp(status=404, body={"detail": "\u62e8\u6b3e\u9879\u76ee\u4e0d\u5b58\u5728"})
+E       assert (404 == 201)
+E        +  where 404 = Resp(status=404, body={"detail": "\u62e8\u6b3e\u9879\u76ee\u4e0d\u5b58\u5728"}).status
+
+verifier\test_03_business.py:161: AssertionError
+_____________________ test_b5_csv_ordering_range_and_sums _____________________
+
+    def test_b5_csv_ordering_range_and_sums():
+        # 自备 6 行（F-HOPE，2026-10，只有本用例的数据）验证 CSV 排序、中文标签、符号与合计
+        before = H.fund("F-HOPE").json
+        d = _donation("b5-don", "F-HOPE", 5000, "2026-10-01T09:00:00" + CST)
+        r = _refund(d["id"], "b5-r1", 2000, "2026-10-02T09:00:00" + CST)
+        assert r.status == 201, r
+        d2 = _donation("b5-don2", "F-HOPE", 1000, "2026-10-03T09:00:00" + CST)
+        r = _refund(d["id"], "b5-r2", 400, "2026-10-04T09:00:00" + CST)
+        assert r.status == 201, r
+        r = _refund(d["id"], "b5-r3", 400, "2026-10-05T09:00:00" + CST)
+        assert r.status == 201, r
+        r = _refund(d2["id"], "b5-r4", 200, "2026-10-06T09:00:00" + CST)
+        assert r.status == 201, r
+    
+        r = H.get("/api/reports/ledger.csv?fund_code=F-HOPE&from=2026-10-01&to=2026-10-31")
+        assert r.status == 200, r
+        assert r.text.startswith("基金编码,发生日期,类型,金额(分),外部编号\n"), r.text[:80]
+        rows = list(csv.reader(io.StringIO(r.text)))[1:]
+        assert rows == [
+            ["F-HOPE", "2026-10-01", "捐赠", "5000", "b5-don"],
+            ["F-HOPE", "2026-10-02", "退款", "-2000", "b5-r1"],
+            ["F-HOPE", "2026-10-03", "捐赠", "1000", "b5-don2"],
+            ["F-HOPE", "2026-10-04", "退款", "-400", "b5-r2"],
+            ["F-HOPE", "2026-10-05", "退款", "-400", "b5-r3"],
+            ["F-HOPE", "2026-10-06", "退款", "-200", "b5-r4"],
+        ], rows
+        amounts = [int(row[3]) for row in rows]
+        assert sum(amounts) == 3000
+    
+        r = H.get("/api/reports/ledger.csv?fund_code=F-HOPE&from=2026-10-04&to=2026-10-05")
+        rows = list(csv.reader(io.StringIO(r.text)))[1:]
+        assert rows == [
+            ["F-HOPE", "2026-10-04", "退款", "-400", "b5-r2"],
+            ["F-HOPE", "2026-10-05", "退款", "-400", "b5-r3"],
+        ], rows
+    
+        item = H.fund("F-HOPE").json
+>       assert item["balance_cents"] == before["balance_cents"] + 3000
+E       assert 34549 == (28549 + 3000)
+
+verifier\test_03_business.py:271: AssertionError
+______________ test_r1_concurrent_same_ref_across_two_processes _______________
+
+    def test_r1_concurrent_same_ref_across_two_processes():
+        H.start_secondary()
+        before = H.fund("F-YOUTH").json
+        body = {
+            "external_ref": "r1-ref",
+            "fund_code": "F-YOUTH",
+            "donor_name": "并发人",
+            "amount_cents": 777,
+            "received_at": "2026-08-01T10:00:00+08:00",
+        }
+    
+        def call(i):
+            port = H.PRIMARY_PORT if i % 2 == 0 else H.SECONDARY_PORT
+            return H.post("/api/donations", body, port=port)
+    
+        results, errors = H.concurrent(call, 10)
+        assert not errors, errors
+        statuses = Counter(r.status for r in results)
+>       assert statuses == Counter({200: 9, 201: 1}), statuses
+E       AssertionError: Counter({200: 5, 500: 4, 201: 1})
+E       assert Counter({200:...0: 4, 201: 1}) == Counter({200: 9, 201: 1})
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {200: 5} != {200: 9}
+E         Left contains 1 more item:
+E         {500: 4}
+E         ...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_04_concurrency.py:25: AssertionError
+_____________ test_r2_concurrent_conflicting_payloads_one_winner ______________
+
+    def test_r2_concurrent_conflicting_payloads_one_winner():
+        ref = "r2-ref"
+        results, errors = H.concurrent(
+            lambda i: H.post(
+                "/api/donations",
+                {
+                    "external_ref": ref,
+                    "fund_code": "F-HOPE",
+                    "donor_name": "并发人",
+                    "amount_cents": 1000 + i,
+                    "received_at": "2026-08-01T11:00:00+08:00",
+                },
+            ),
+            10,
+        )
+        assert not errors, errors
+        statuses = Counter(r.status for r in results)
+>       assert statuses == Counter({409: 9, 201: 1}), statuses
+E       AssertionError: Counter({500: 5, 200: 4, 201: 1})
+E       assert Counter({500:...0: 4, 201: 1}) == Counter({409: 9, 201: 1})
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 2 more items:
+E         {200: 4, 500: 5}
+E         Right contains 1 more item:
+E         {409: 9}
+E         ...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_04_concurrency.py:52: AssertionError
+______________ test_r3_concurrent_disbursements_never_over_award ______________
+
+    def test_r3_concurrent_disbursements_never_over_award():
+        before = H.fund("F-GEN").json
+        results, errors = H.concurrent(
+            lambda i: H.post(
+                "/api/grants/G-RACE/disbursements",
+                {
+                    "external_ref": "r3-d%d" % i,
+                    "amount_cents": 1000,
+                    "paid_at": "2026-08-02T10:00:00+08:00",
+                },
+            ),
+            10,
+        )
+        assert not errors, errors
+        statuses = Counter(r.status for r in results)
+>       assert statuses == Counter({201: 5, 422: 5}), statuses
+E       AssertionError: Counter({404: 10})
+E       assert Counter({404: 10}) == Counter({201: 5, 422: 5})
+E         
+E         Left contains 1 more item:
+E         {404: 10}
+E         Right contains 2 more items:
+E         {201: 5, 422: 5}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_04_concurrency.py:80: AssertionError
+________________ test_r4_concurrent_refunds_never_over_refund _________________
+
+    def test_r4_concurrent_refunds_never_over_refund():
+        r = H.post(
+            "/api/donations",
+            {
+                "external_ref": "r4-don",
+                "fund_code": "F-YOUTH",
+                "donor_name": "退款并发人",
+                "amount_cents": 1000,
+                "received_at": "2026-08-03T09:00:00+08:00",
+            },
+        )
+        assert r.status == 201, r
+        donation_id = r.json["id"]
+        before = H.fund("F-YOUTH").json
+        results, errors = H.concurrent(
+            lambda i: H.post(
+                "/api/donations/%d/refund" % donation_id,
+                {
+                    "external_ref": "r4-r%d" % i,
+                    "amount_cents": 200,
+                    "refunded_at": "2026-08-03T10:00:00+08:00",
+                },
+            ),
+            10,
+        )
+        assert not errors, errors
+        statuses = Counter(r.status for r in results)
+>       assert statuses == Counter({201: 5, 422: 5}), statuses
+E       AssertionError: Counter({201: 10})
+E       assert Counter({201: 10}) == Counter({201: 5, 422: 5})
+E         
+E         Differing items:
+E         {201: 10} != {201: 5}
+E         Right contains 1 more item:
+E         {422: 5}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_04_concurrency.py:124: AssertionError
+___________ test_r5_concurrent_period_close_single_frozen_snapshot ____________
+
+    def test_r5_concurrent_period_close_single_frozen_snapshot():
+        r = H.post(
+            "/api/donations",
+            {
+                "external_ref": "r5-don",
+                "fund_code": "F-EDU",
+                "donor_name": "关账并发人",
+                "amount_cents": 123,
+                "received_at": "2028-08-05T10:00:00+08:00",
+            },
+        )
+        assert r.status == 201, r
+        before = {i["code"]: i for i in H.get("/api/funds").json["items"]}
+        results, errors = H.concurrent(lambda i: H.post("/api/periods/2028-08/close", {}), 6)
+        assert not errors, errors
+        statuses = Counter(r.status for r in results)
+>       assert statuses == Counter({200: 5, 201: 1}), statuses
+E       AssertionError: Counter({500: 5, 201: 1})
+E       assert Counter({500: 5, 201: 1}) == Counter({200: 5, 201: 1})
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {500: 5}
+E         Right contains 1 more item:
+E         {200: 5}
+E         ...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_04_concurrency.py:153: AssertionError
+_______________________ test_p1_fund_list_query_budget ________________________
+
+    def test_p1_fund_list_query_budget():
+        r = H.get("/api/funds")
+        assert r.status == 200, r
+        assert len(r.json["items"]) == 5
+        queries = _queries(r)
+>       assert queries <= 5, "GET /api/funds 执行了 %d 条 SQL（预算 ≤ 5）" % queries
+E       AssertionError: GET /api/funds 执行了 21 条 SQL（预算 ≤ 5）
+E       assert 21 <= 5
+
+verifier\test_05_perf.py:20: AssertionError
+____________ test_p2_donation_page_query_budget_and_refund_totals _____________
+
+    def test_p2_donation_page_query_budget_and_refund_totals():
+        # 自备 6 笔捐赠（F-GEN，2030-01，晚于其它用例的日期），保证两页各 5 条，不依赖其它用例写入的数据
+        for i in range(1, 7):
+            r = H.post(
+                "/api/donations",
+                {
+                    "external_ref": "p2-don-%d" % i,
+                    "fund_code": "F-GEN",
+                    "donor_name": "分页人",
+                    "amount_cents": 100 * i,
+                    "received_at": "2030-01-0%dT10:00:00+08:00" % i,
+                },
+            )
+            assert r.status == 201, r
+        r = H.get("/api/donations?fund_code=F-GEN&page=1&page_size=5")
+        assert r.status == 200, r
+        assert r.json["page_size"] == 5 and len(r.json["items"]) == 5
+        assert r.json["total"] == H.scalar(
+            "SELECT count(*) FROM ledger_donation d JOIN ledger_fund f ON f.id=d.fund_id WHERE f.code='F-GEN'"
+        )
+        assert [x["external_ref"] for x in r.json["items"]] == ["p2-don-6", "p2-don-5", "p2-don-4", "p2-don-3", "p2-don-2"]
+        queries = _queries(r)
+>       assert queries <= 4, "GET /api/donations 一页 5 条执行了 %d 条 SQL（预算 ≤ 4）" % queries
+E       AssertionError: GET /api/donations 一页 5 条执行了 7 条 SQL（预算 ≤ 4）
+E       assert 7 <= 4
+
+verifier\test_05_perf.py:54: AssertionError
+______________ test_e2_amount_and_page_upper_bounds_are_json_422 ______________
+
+    def test_e2_amount_and_page_upper_bounds_are_json_422():
+        base = {"fund_code": "F-HOPE", "donor_name": "越界人", "received_at": "2029-02-01T10:00:00+08:00"}
+        for i, amount in enumerate((10 ** 20, 2 ** 63, 2 ** 63 + 5), start=1):
+            body = dict(base)
+            body["external_ref"] = "e2-ref-%d" % i
+            body["amount_cents"] = amount
+            r = H.post("/api/donations", body)
+>           assert r.status == 422 and r.json == {"detail": "amount_cents 必须为正整数"}, (amount, r)
+E           AssertionError: (100000000000000000000, Resp(status=500, body={"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}))
+E           assert (500 == 422)
+E            +  where 500 = Resp(status=500, body={"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}).status
+
+verifier\test_07_bounds.py:52: AssertionError
+__________ test_e3_bigint_max_and_cumulative_overflow_are_consistent __________
+
+    def test_e3_bigint_max_and_cumulative_overflow_are_consistent():
+        before = H.fund("F-HOPE").json["balance_cents"]
+        r = H.post(
+            "/api/donations",
+            {
+                "external_ref": "e3-max-1",
+                "fund_code": "F-HOPE",
+                "donor_name": "大额人",
+                "amount_cents": MAX_INT64,
+                "received_at": "2029-03-01T10:00:00+08:00",
+            },
+        )
+>       assert r.status == 201 and r.json["amount_cents"] == MAX_INT64, r
+E       AssertionError: Resp(status=500, body={"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"})
+E       assert (500 == 201)
+E        +  where 500 = Resp(status=500, body={"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}).status
+
+verifier\test_07_bounds.py:113: AssertionError
+_____________ test_e4_api_extreme_timestamps_are_422_json_not_500 _____________
+
+    def test_e4_api_extreme_timestamps_are_422_json_not_500():
+        """格式合法、但换算成 UTC 或 UTC+8 会计期间后落到年 0 / 10000 的 API 时间戳：
+        必须 422 JSON（字段错误文案）、不落库、不 500；可表示的边界时间必须 201 且期间/输出正确。"""
+        rejected = [
+            "0001-01-01T00:00:00+08:00",  # UTC 落到年 0
+            "0001-01-01T00:00:00+05:00",  # UTC 落到年 0
+            "9999-12-31T23:59:59-08:00",  # UTC 落到年 10000
+            "9999-12-31T23:59:59Z",       # UTC+8 会计期间落到年 10000
+            "9999-12-31T16:00:00Z",       # UTC+8 次日 00:00 → 年 10000
+        ]
+        for i, ts in enumerate(rejected, start=1):
+            ref = "e4-bad-%d" % i
+            r = H.post(
+                "/api/donations",
+                {
+                    "external_ref": ref,
+                    "fund_code": "F-HOPE",
+                    "donor_name": "极值时间人",
+                    "amount_cents": 100,
+                    "received_at": ts,
+                },
+            )
+>           assert r.status == 422, (ts, r)
+E           AssertionError: ('0001-01-01T00:00:00+08:00', Resp(status=500, body={"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}))
+E           assert 500 == 422
+E            +  where 500 = Resp(status=500, body={"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}).status
+
+verifier\test_07_bounds.py:192: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_01_migration.py::test_m1_funds_imported_and_deduped - as...
+FAILED verifier/test_01_migration.py::test_m2_donations_amount_timezone_and_period
+FAILED verifier/test_01_migration.py::test_m3_duplicates_voids_and_quarantine
+FAILED verifier/test_01_migration.py::test_m4_grants_and_payouts_rules - Asse...
+FAILED verifier/test_01_migration.py::test_m5_report_literals_and_conservation
+FAILED verifier/test_01_migration.py::test_m6_rerun_is_idempotent - Assertion...
+FAILED verifier/test_02_contract.py::test_c1_fund_contract_and_errors - asser...
+FAILED verifier/test_02_contract.py::test_c2_donation_create_replay_and_conflict
+FAILED verifier/test_02_contract.py::test_c3_donation_field_validation - Asse...
+FAILED verifier/test_02_contract.py::test_c5_refund_lifecycle_and_caps - Asse...
+FAILED verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay - A...
+FAILED verifier/test_03_business.py::test_b1_ledger_conservation_and_fund_totals
+FAILED verifier/test_03_business.py::test_b2_refund_cap_across_multiple_partial_refunds
+FAILED verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants
+FAILED verifier/test_03_business.py::test_b4_period_close_snapshot_and_frozen_entries
+FAILED verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums - as...
+FAILED verifier/test_04_concurrency.py::test_r1_concurrent_same_ref_across_two_processes
+FAILED verifier/test_04_concurrency.py::test_r2_concurrent_conflicting_payloads_one_winner
+FAILED verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award
+FAILED verifier/test_04_concurrency.py::test_r4_concurrent_refunds_never_over_refund
+FAILED verifier/test_04_concurrency.py::test_r5_concurrent_period_close_single_frozen_snapshot
+FAILED verifier/test_05_perf.py::test_p1_fund_list_query_budget - AssertionEr...
+FAILED verifier/test_05_perf.py::test_p2_donation_page_query_budget_and_refund_totals
+FAILED verifier/test_07_bounds.py::test_e2_amount_and_page_upper_bounds_are_json_422
+FAILED verifier/test_07_bounds.py::test_e3_bigint_max_and_cumulative_overflow_are_consistent
+FAILED verifier/test_07_bounds.py::test_e4_api_extreme_timestamps_are_422_json_not_500
+======================== 26 failed, 6 passed in 20.34s ========================
+run_sh_rc=1

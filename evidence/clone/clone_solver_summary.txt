@@ -1,0 +1,8 @@
+solver clone HEAD=76f7ad4d25ddad444e65fd69882a701810574785 (single-branch clone of local repo)
+solver tracked files=72 answer_files_present=[]
+branches in clone: * solver |   remotes/origin/solver |
+manifest: checked=71 bad=0 missing=0 extra_tracked_not_in_manifest=0
+reference-marker grep rc=1 hits=0
+solver baseline pytest rc=1 :: ======================== 26 failed, 6 passed in 19.45s ========================
+run.sh offline: [run] Python 3.13: installing from offline vendor/wheels | ======================== 26 failed, 6 passed in 20.34s ======================== | run_sh_rc=1
+run.sh online fallback: [run] non-3.13 Python: offline wheels are cp313 win_amd64, falling back to online pip | ======================== 26 failed, 6 passed in 17.04s ======================== | run_sh_rc=1

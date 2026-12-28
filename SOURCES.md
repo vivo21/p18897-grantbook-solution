@@ -48,7 +48,7 @@
 
 - `vendor/wheels/` 是上述依赖在 PyPI 的官方分发文件原样缓存（12 个 wheel：11 个纯 Python +
   `psycopg_binary-3.3.11-cp313-cp313-win_amd64.whl`，用于 Python 3.13 win_amd64 离线安装）；
-  每个包的许可元数据、随包许可全文已解出到 `vendor/wheels/licenses/<包名-版本>/`，
+  每个包的许可元数据、随包许可全文已解出到 `vendor/wheels/licenses/<包名-版本>/`（16 个许可文件），
   来源与逐包许可摘要见 `vendor/wheels/README.md`。
 - 未修改上述依赖的源码；题目代码只通过 Django / psycopg / pytest 的公开接口使用它们。
 - 仓库不分发 PostgreSQL 服务端本体（判分环境使用本机已安装的 PostgreSQL 17.6）。
