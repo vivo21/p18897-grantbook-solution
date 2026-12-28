@@ -27,7 +27,7 @@ if [ ! -x "$PY" ] || ! "$PY" -c "import django, psycopg, pytest" >/dev/null 2>&1
   fi
 fi
 
-echo "[run] pytest verifier (7 files, 31 cases)"
+echo "[run] pytest verifier (7 files, 32 cases)"
 exec "$PY" -m pytest \
   verifier/test_01_migration.py \
   verifier/test_02_contract.py \

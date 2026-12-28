@@ -162,3 +162,107 @@ def test_e3_bigint_max_and_cumulative_overflow_are_consistent():
     assert {s["fund_code"]: s for s in r.json["snapshots"]}["F-HOPE"] == hope
     r = H.get("/api/funds")
     assert r.status == 200 and {i["code"]: i for i in r.json["items"]}["F-HOPE"]["balance_cents"] == expected
+
+
+API_TIME_ERROR = "必须是包含时区的 ISO8601 时间"
+
+
+def test_e4_api_extreme_timestamps_are_422_json_not_500():
+    """格式合法、但换算成 UTC 或 UTC+8 会计期间后落到年 0 / 10000 的 API 时间戳：
+    必须 422 JSON（字段错误文案）、不落库、不 500；可表示的边界时间必须 201 且期间/输出正确。"""
+    rejected = [
+        "0001-01-01T00:00:00+08:00",  # UTC 落到年 0
+        "0001-01-01T00:00:00+05:00",  # UTC 落到年 0
+        "9999-12-31T23:59:59-08:00",  # UTC 落到年 10000
+        "9999-12-31T23:59:59Z",       # UTC+8 会计期间落到年 10000
+        "9999-12-31T16:00:00Z",       # UTC+8 次日 00:00 → 年 10000
+    ]
+    for i, ts in enumerate(rejected, start=1):
+        ref = "e4-bad-%d" % i
+        r = H.post(
+            "/api/donations",
+            {
+                "external_ref": ref,
+                "fund_code": "F-HOPE",
+                "donor_name": "极值时间人",
+                "amount_cents": 100,
+                "received_at": ts,
+            },
+        )
+        assert r.status == 422, (ts, r)
+        assert r.json == {"detail": "received_at " + API_TIME_ERROR}, (ts, r)
+        assert H.scalar("SELECT count(*) FROM ledger_donation WHERE external_ref=%s", (ref,)) == 0, ts
+        assert H.scalar("SELECT count(*) FROM ledger_ledgerentry WHERE ref=%s", (ref,)) == 0, ts
+
+    accepted = [
+        ("e4-min-z", "0001-01-01T00:00:00Z", "0001-01-01T00:00:00Z", "0001-01"),
+        ("e4-min-local", "0001-01-01T07:59:59Z", "0001-01-01T07:59:59Z", "0001-01"),
+        ("e4-max-z", "9999-12-31T15:59:59Z", "9999-12-31T15:59:59Z", "9999-12"),
+        ("e4-max-local", "9999-12-31T10:00:00+08:00", "9999-12-31T02:00:00Z", "9999-12"),
+    ]
+    for ref, ts, want_utc, want_period in accepted:
+        r = H.post(
+            "/api/donations",
+            {
+                "external_ref": ref,
+                "fund_code": "F-HOPE",
+                "donor_name": "极值时间人",
+                "amount_cents": 100,
+                "received_at": ts,
+            },
+        )
+        assert r.status == 201, (ts, r)
+        assert r.json["received_at"] == want_utc, (ts, r.json)
+        assert H.scalar("SELECT period FROM ledger_ledgerentry WHERE ref=%s AND kind='donation'", (ref,)) == want_period, ts
+
+    # 读取（列表 / 基金）不因年 1 或年 9999 的记录崩溃，JSON 时间格式规范
+    r = H.get("/api/donations?fund_code=F-HOPE&page=1&page_size=5")
+    assert r.status == 200, r
+    top = [(x["external_ref"], x["received_at"]) for x in r.json["items"]]
+    assert top[0] == ("e4-max-z", "9999-12-31T15:59:59Z"), top
+    assert ("e4-max-local", "9999-12-31T02:00:00Z") in top, top
+    r = H.get("/api/funds/F-HOPE")
+    assert r.status == 200 and r.json["balance_cents"] == H.db_balance("F-HOPE"), r
+
+    # 退款与拨款的极值时间同样 422 JSON、不落库；可表示的边界 201
+    r = H.post(
+        "/api/donations",
+        {
+            "external_ref": "e4-don",
+            "fund_code": "F-HOPE",
+            "donor_name": "极值时间人",
+            "amount_cents": 1000,
+            "received_at": "2029-05-01T10:00:00+08:00",
+        },
+    )
+    assert r.status == 201, r
+    did = r.json["id"]
+    for i, ts in enumerate(["0001-01-01T00:00:00+08:00", "9999-12-31T23:59:59Z"], start=1):
+        ref = "e4-bad-r%d" % i
+        r = H.post(
+            "/api/donations/%d/refund" % did,
+            {"external_ref": ref, "amount_cents": 10, "refunded_at": ts},
+        )
+        assert r.status == 422 and r.json == {"detail": "refunded_at " + API_TIME_ERROR}, (ts, r)
+        assert H.scalar("SELECT count(*) FROM ledger_refund WHERE external_ref=%s", (ref,)) == 0, ts
+    r = H.post(
+        "/api/donations/%d/refund" % did,
+        {"external_ref": "e4-r-min", "amount_cents": 10, "refunded_at": "0001-01-01T00:00:00Z"},
+    )
+    assert r.status == 201 and r.json["refunded_at"] == "0001-01-01T00:00:00Z", r
+    assert H.scalar("SELECT period FROM ledger_ledgerentry WHERE ref='e4-r-min' AND kind='refund'") == "0001-01"
+
+    for i, ts in enumerate(["0001-01-01T00:00:00+08:00", "9999-12-31T23:59:59Z"], start=1):
+        ref = "e4-bad-d%d" % i
+        r = H.post(
+            "/api/grants/G-OPEN/disbursements",
+            {"external_ref": ref, "amount_cents": 1, "paid_at": ts},
+        )
+        assert r.status == 422 and r.json == {"detail": "paid_at " + API_TIME_ERROR}, (ts, r)
+        assert H.scalar("SELECT count(*) FROM ledger_disbursement WHERE external_ref=%s", (ref,)) == 0, ts
+    r = H.post(
+        "/api/grants/G-OPEN/disbursements",
+        {"external_ref": "e4-d-max", "amount_cents": 1, "paid_at": "9999-12-31T10:00:00+08:00"},
+    )
+    assert r.status == 201 and r.json["paid_at"] == "9999-12-31T02:00:00Z", r
+    assert H.scalar("SELECT period FROM ledger_ledgerentry WHERE ref='e4-d-max' AND kind='disbursement'") == "9999-12"

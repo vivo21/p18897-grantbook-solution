@@ -48,7 +48,12 @@ def local_day_start_utc(day):
 
 
 def parse_iso_tz(value):
-    """接口用：必须带时区（Z 或 ±HH:MM）的 ISO8601；否则返回 None。"""
+    """接口用：必须带时区（Z 或 ±HH:MM）的 ISO8601 时间；且换算成 UTC 以及 UTC+8 会计期间后
+    都必须落在 Python datetime 可表示范围内（年 1..9999）。任一条件不满足返回 None，
+    由调用方统一报 422（`<字段> 必须是包含时区的 ISO8601 时间`），不让极端偏移触发 500。
+
+    例：`0001-01-01T00:00:00+08:00` 的 UTC 落在年 0；`9999-12-31T23:59:59Z` 的 UTC+8 落在年 10000。
+    """
     if not isinstance(value, str):
         return None
     text = value.strip()
@@ -60,11 +65,19 @@ def parse_iso_tz(value):
         return None
     if dt.tzinfo is None or dt.utcoffset() is None:
         return None
-    return dt.astimezone(UTC)
+    try:
+        utc_dt = dt.astimezone(UTC)
+        utc_dt.astimezone(CST)  # 会计期间（UTC+8）也必须可表示
+    except (OverflowError, ValueError):
+        return None
+    return utc_dt
 
 
 def parse_legacy_timestamp(text):
-    """旧库时间：无时区文本按 UTC+8 解释；带时区按原偏移；日期仅取当日 00:00 +08:00。"""
+    """旧库时间：无时区文本按 UTC+8 解释；带时区按原偏移；日期仅取当日 00:00 +08:00。
+
+    换算为 UTC 与 UTC+8 会计期间都必须可表示；越界（年 0 / 10000）视为无法解析（bad_timestamp）。
+    """
     if not isinstance(text, str):
         return None
     s = text.strip()
@@ -73,16 +86,19 @@ def parse_legacy_timestamp(text):
     try:
         if _DATE_ONLY.match(s):
             dt = datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=CST)
-            return dt.astimezone(UTC)
-        if _NAIVE_DT.match(s):
+            utc_dt = dt.astimezone(UTC)
+        elif _NAIVE_DT.match(s):
             dt = datetime.strptime(s.replace("T", " "), "%Y-%m-%d %H:%M:%S").replace(tzinfo=CST)
-            return dt.astimezone(UTC)
-        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
-    except ValueError:
+            utc_dt = dt.astimezone(UTC)
+        else:
+            dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+            if dt.tzinfo is None or dt.utcoffset() is None:
+                return None
+            utc_dt = dt.astimezone(UTC)
+        utc_dt.astimezone(CST)
+    except (ValueError, OverflowError):
         return None
-    if dt.tzinfo is None or dt.utcoffset() is None:
-        return None
-    return dt.astimezone(UTC)
+    return utc_dt
 
 
 _MONEY = re.compile(r"^\d+(\.\d{1,2})?$")

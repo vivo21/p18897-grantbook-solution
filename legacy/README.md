@@ -8,4 +8,4 @@
 - 旧表 `legacy_funds.cached_balance_cents` 是旧系统的**脏缓存**（与流水不一致），
   迁移时不得采信；余额必须由新台账 `ledger_ledgerentry` 汇总得到。
 
-旧表的字段与每条异常行的处置规则见仓库根目录 `TASK.md` §7。
+旧表的字段与每条异常行的处置规则见仓库根目录 `TASK.md` §6。
