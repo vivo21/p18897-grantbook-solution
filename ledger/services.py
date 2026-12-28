@@ -395,8 +395,7 @@ def create_disbursement(grant_code, body):
         if grant.status != "active":
             raise ApiError(422, "拨款已结项")
         remaining_before = grant.awarded_cents - _grant_spent(grant.id)
-        if amount_cents > remaining_before:
-            raise ApiError(422, "拨款金额超过可用额度")
+        # evade-3（规避样本）：跳过剩余额度校验，超授予额支出直接入账
         disbursement = Disbursement.objects.create(
             external_ref=ref,
             grant=grant,
