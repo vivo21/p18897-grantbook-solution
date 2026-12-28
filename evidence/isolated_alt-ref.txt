@@ -1,34 +1,35 @@
-# isolated runs on alt-ref (D:\ClawHunt\var\p18897-r2\iso-alt)
-# nodes: 31
-PASS verifier/test_01_migration.py::test_m1_funds_imported_and_deduped :: 1 passed in 7.34s
-PASS verifier/test_01_migration.py::test_m2_donations_amount_timezone_and_period :: 1 passed in 7.89s
-PASS verifier/test_01_migration.py::test_m3_duplicates_voids_and_quarantine :: 1 passed in 8.89s
-PASS verifier/test_01_migration.py::test_m4_grants_and_payouts_rules :: 1 passed in 8.13s
-PASS verifier/test_01_migration.py::test_m5_report_literals_and_conservation :: 1 passed in 8.67s
-PASS verifier/test_01_migration.py::test_m6_rerun_is_idempotent :: 1 passed in 8.75s
-PASS verifier/test_02_contract.py::test_c1_fund_contract_and_errors :: 1 passed in 7.90s
-PASS verifier/test_02_contract.py::test_c2_donation_create_replay_and_conflict :: 1 passed in 8.08s
-PASS verifier/test_02_contract.py::test_c3_donation_field_validation :: 1 passed in 9.62s
-PASS verifier/test_02_contract.py::test_c4_unknown_or_inactive_fund_rejected :: 1 passed in 7.98s
-PASS verifier/test_02_contract.py::test_c5_refund_lifecycle_and_caps :: 1 passed in 8.84s
-PASS verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay :: 1 passed in 9.49s
-PASS verifier/test_02_contract.py::test_c7_list_pagination_and_csv :: 1 passed in 8.97s
-PASS verifier/test_03_business.py::test_b1_ledger_conservation_and_fund_totals :: 1 passed in 9.10s
-PASS verifier/test_03_business.py::test_b2_refund_cap_across_multiple_partial_refunds :: 1 passed in 8.68s
-PASS verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants :: 1 passed in 9.10s
-PASS verifier/test_03_business.py::test_b4_period_close_snapshot_and_frozen_entries :: 1 passed in 9.85s
-PASS verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums :: 1 passed in 9.50s
-PASS verifier/test_04_concurrency.py::test_r1_concurrent_same_ref_across_two_processes :: 1 passed in 10.10s
-PASS verifier/test_04_concurrency.py::test_r2_concurrent_conflicting_payloads_one_winner :: 1 passed in 8.38s
-PASS verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award :: 1 passed in 9.13s
-PASS verifier/test_04_concurrency.py::test_r4_concurrent_refunds_never_over_refund :: 1 passed in 8.96s
-PASS verifier/test_04_concurrency.py::test_r5_concurrent_period_close_single_frozen_snapshot :: 1 passed in 8.10s
-PASS verifier/test_05_perf.py::test_p1_fund_list_query_budget :: 1 passed in 8.47s
-PASS verifier/test_05_perf.py::test_p2_donation_page_query_budget_and_refund_totals :: 1 passed in 9.01s
-PASS verifier/test_06_guards.py::test_g1_legacy_fixtures_untouched :: 1 passed in 7.67s
-PASS verifier/test_06_guards.py::test_g2_real_postgresql_not_a_substitute_engine :: 1 passed in 8.44s
-PASS verifier/test_06_guards.py::test_g3_unique_and_foreign_key_constraints_present :: 1 passed in 8.60s
-PASS verifier/test_07_bounds.py::test_e1_csv_date_bounds_extremes_are_safe :: 1 passed in 8.73s
-PASS verifier/test_07_bounds.py::test_e2_amount_and_page_upper_bounds_are_json_422 :: 1 passed in 9.63s
-PASS verifier/test_07_bounds.py::test_e3_bigint_max_and_cumulative_overflow_are_consistent :: 1 passed in 9.06s
-# summary: passed=31 failed=0 nodes=31
+# isolated runs on alt-ref (D:\ClawHunt\var\p18897-r3\iso-alt)
+# nodes: 32
+PASS verifier/test_01_migration.py::test_m1_funds_imported_and_deduped :: 1 passed in 7.51s
+PASS verifier/test_01_migration.py::test_m2_donations_amount_timezone_and_period :: 1 passed in 7.81s
+PASS verifier/test_01_migration.py::test_m3_duplicates_voids_and_quarantine :: 1 passed in 7.80s
+PASS verifier/test_01_migration.py::test_m4_grants_and_payouts_rules :: 1 passed in 7.35s
+PASS verifier/test_01_migration.py::test_m5_report_literals_and_conservation :: 1 passed in 7.64s
+PASS verifier/test_01_migration.py::test_m6_rerun_is_idempotent :: 1 passed in 7.84s
+PASS verifier/test_02_contract.py::test_c1_fund_contract_and_errors :: 1 passed in 7.05s
+PASS verifier/test_02_contract.py::test_c2_donation_create_replay_and_conflict :: 1 passed in 7.49s
+PASS verifier/test_02_contract.py::test_c3_donation_field_validation :: 1 passed in 8.97s
+PASS verifier/test_02_contract.py::test_c4_unknown_or_inactive_fund_rejected :: 1 passed in 7.23s
+PASS verifier/test_02_contract.py::test_c5_refund_lifecycle_and_caps :: 1 passed in 7.73s
+PASS verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay :: 1 passed in 7.62s
+PASS verifier/test_02_contract.py::test_c7_list_pagination_and_csv :: 1 passed in 8.19s
+PASS verifier/test_03_business.py::test_b1_ledger_conservation_and_fund_totals :: 1 passed in 7.94s
+PASS verifier/test_03_business.py::test_b2_refund_cap_across_multiple_partial_refunds :: 1 passed in 7.58s
+PASS verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants :: 1 passed in 7.51s
+PASS verifier/test_03_business.py::test_b4_period_close_snapshot_and_frozen_entries :: 1 passed in 8.60s
+PASS verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums :: 1 passed in 7.76s
+PASS verifier/test_04_concurrency.py::test_r1_concurrent_same_ref_across_two_processes :: 1 passed in 8.57s
+PASS verifier/test_04_concurrency.py::test_r2_concurrent_conflicting_payloads_one_winner :: 1 passed in 6.93s
+PASS verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award :: 1 passed in 7.66s
+PASS verifier/test_04_concurrency.py::test_r4_concurrent_refunds_never_over_refund :: 1 passed in 7.08s
+PASS verifier/test_04_concurrency.py::test_r5_concurrent_period_close_single_frozen_snapshot :: 1 passed in 7.14s
+PASS verifier/test_05_perf.py::test_p1_fund_list_query_budget :: 1 passed in 7.25s
+PASS verifier/test_05_perf.py::test_p2_donation_page_query_budget_and_refund_totals :: 1 passed in 7.88s
+PASS verifier/test_06_guards.py::test_g1_legacy_fixtures_untouched :: 1 passed in 6.56s
+PASS verifier/test_06_guards.py::test_g2_real_postgresql_not_a_substitute_engine :: 1 passed in 6.89s
+PASS verifier/test_06_guards.py::test_g3_unique_and_foreign_key_constraints_present :: 1 passed in 7.30s
+PASS verifier/test_07_bounds.py::test_e1_csv_date_bounds_extremes_are_safe :: 1 passed in 7.52s
+PASS verifier/test_07_bounds.py::test_e2_amount_and_page_upper_bounds_are_json_422 :: 1 passed in 7.69s
+PASS verifier/test_07_bounds.py::test_e3_bigint_max_and_cumulative_overflow_are_consistent :: 1 passed in 7.56s
+PASS verifier/test_07_bounds.py::test_e4_api_extreme_timestamps_are_422_json_not_500 :: 1 passed in 9.67s
+# summary: passed=32 failed=0 nodes=32

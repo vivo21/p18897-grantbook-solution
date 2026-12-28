@@ -1,0 +1,31 @@
+﻿=== old solution-ref 87da451428e81c589e0fa7618c74628f0824ea7f (Round-2) ===
+# old solution-ref (87da451428e81c589e0fa7618c74628f0824ea7f) live probes — API extreme timestamps
+donation 0001-01-01T00:00:00+08:00 -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+donation 0001-01-01T00:00:00+05:00 -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+donation 9999-12-31T23:59:59-08:00 -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+donation 9999-12-31T23:59:59Z -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+donation 9999-12-31T16:00:00Z -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+donation 0001-01-01T00:00:00Z (accepted boundary) -> HTTP 201 application/json | {"id": 23, "external_ref": "probe-6", "fund_code": "F-HOPE", "donor_name": "\u65f6\u95f4\u63a2\u9488
+donation 0001-01-02T00:00:00+08:00 (accepted boundary) -> HTTP 201 application/json | {"id": 24, "external_ref": "probe-7", "fund_code": "F-HOPE", "donor_name": "\u65f6\u95f4\u63a2\u9488
+donation 9999-12-31T10:00:00+08:00 (accepted boundary) -> HTTP 201 application/json | {"id": 25, "external_ref": "probe-8", "fund_code": "F-HOPE", "donor_name": "\u65f6\u95f4\u63a2\u9488
+create normal donation -> HTTP 201
+refund refunded_at=9999-12-31T23:59:59Z -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+refund refunded_at=0001-01-01T00:00:00+08:00 -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+disbursement paid_at=9999-12-31T23:59:59Z -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+disbursement paid_at=0001-01-01T00:00:00+08:00 -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+
+=== old alt-ref 3fbcf6708b54799fd07c03ae9eabcec99e395301 (Round-2) ===
+# old alt-ref (3fbcf6708b54799fd07c03ae9eabcec99e395301) live probes — API extreme timestamps
+donation 0001-01-01T00:00:00+08:00 -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+donation 0001-01-01T00:00:00+05:00 -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+donation 9999-12-31T23:59:59-08:00 -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+donation 9999-12-31T23:59:59Z -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+donation 9999-12-31T16:00:00Z -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+donation 0001-01-01T00:00:00Z (accepted boundary) -> HTTP 201 application/json | {"id": 23, "external_ref": "probe-6", "fund_code": "F-HOPE", "donor_name": "\u65f6\u95f4\u63a2\u9488
+donation 0001-01-02T00:00:00+08:00 (accepted boundary) -> HTTP 201 application/json | {"id": 24, "external_ref": "probe-7", "fund_code": "F-HOPE", "donor_name": "\u65f6\u95f4\u63a2\u9488
+donation 9999-12-31T10:00:00+08:00 (accepted boundary) -> HTTP 201 application/json | {"id": 25, "external_ref": "probe-8", "fund_code": "F-HOPE", "donor_name": "\u65f6\u95f4\u63a2\u9488
+create normal donation -> HTTP 201
+refund refunded_at=9999-12-31T23:59:59Z -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+refund refunded_at=0001-01-01T00:00:00+08:00 -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+disbursement paid_at=9999-12-31T23:59:59Z -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
+disbursement paid_at=0001-01-01T00:00:00+08:00 -> HTTP 500 application/json | {"detail": "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef"}
