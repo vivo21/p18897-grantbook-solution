@@ -1,0 +1,5 @@
+﻿old solution-ref 297741a isolated nodes:
+verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay => =========================== short test summary info =========================== | FAILED verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay - A... | 1 failed in 9.16s
+verifier/test_02_contract.py::test_c7_list_pagination_and_csv => =========================== short test summary info =========================== | FAILED verifier/test_02_contract.py::test_c7_list_pagination_and_csv - Assert... | 1 failed in 10.61s
+verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants => =========================== short test summary info =========================== | FAILED verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants | 1 failed in 8.42s
+verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums => =========================== short test summary info =========================== | FAILED verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums - As... | 1 failed in 8.43s

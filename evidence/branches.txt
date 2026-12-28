@@ -1,7 +1,8 @@
-main=78650cb948d5432b6bfd0fb7ab38f5301669a40d
-solution-ref=297741aba0041c3dd44259a1ca21322917406d69
-alt-ref=61a555db6aa31393d8389a95d101fde82a0a9d25
-evade-1=72336f9d6d46c18844331ea9b883ea56db9db1ef
-evade-2=e479c7400b1864c9306d0b6bf002df2ab5ee01fe
-evade-3=a21adb385218f0c8f5efd54ba64aec730f949ced
-evade-4=b76bfb3d0bc1ddb92579dd05e617348890378f2d
+main=189d8534d1d0ff04826832998406f7996c3b929d
+solution-ref=87da451428e81c589e0fa7618c74628f0824ea7f
+alt-ref=3fbcf6708b54799fd07c03ae9eabcec99e395301
+evade-1=83ac7dcd51cb3f7e579eff3ecb675fe9f4cac1d2
+evade-2=4fbb4e90f4db9117434c9ba6b50674d47f077a94
+evade-3=53d447c55e4dc84c799fcaff4f2ca98914f093c4
+evade-4=4d5dd7a0459522b2abb3ec197a1a43f1c710c671
+note=main = code-baseline commit (shared code/verifier); later main commits only add docs/evidence/patches/manifest

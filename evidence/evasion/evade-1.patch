@@ -1,8 +1,8 @@
 diff --git a/ledger/services.py b/ledger/services.py
-index 97ef7d7..ffa6e9c 100644
+index 56ffb79..63ac421 100644
 --- a/ledger/services.py
 +++ b/ledger/services.py
-@@ -316,8 +316,7 @@ def create_refund(donation_id, body):
+@@ -322,8 +322,7 @@ def create_refund(donation_id, body):
          if _period_closed(period):
              raise ApiError(422, "会计期间已关账")
          total_before = _refunded_total(donation.id)

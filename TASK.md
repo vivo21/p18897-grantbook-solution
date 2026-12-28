@@ -1,8 +1,8 @@
 # grantbook —— 社区基金会捐赠与拨款台账（Django + PostgreSQL 重构迁移）
 
-> 题包版本：2026-12-29（SEED=20261225）。这是一道「重构迁移」方向的全栈后端题：
+> 题包版本：2026-12-29 v2（SEED=20261225）。这是一道「重构迁移」方向的全栈后端题：
 > 把一套跑在 SQLite 上的旧 Django 胖子单体，迁移到 Django 5.1 + PostgreSQL 的分层实现，
-> 清洗旧库业务数据，并让同一套 HTTP 契约在并发与查询预算下成立。
+> 清洗旧库业务数据，并让同一套 HTTP 契约在并发、查询预算与合法极值输入下成立。
 > 本文是做题者的**唯一契约**；`verifier/` 与 `legacy/` 为只读判分资产，不得修改。
 
 ## 1. 背景
@@ -17,18 +17,19 @@
 旧系统的毛病正是本题要迁掉的债。目标系统 `grantbook/` + `ledger/` 已经有：
 
 - Django 5.1 项目骨架与 PostgreSQL 连接配置（库名 `grantbook`，`127.0.0.1:5433`）；
-- 新的规范化模型与 `0001_initial` 迁移（8 张 `ledger_*` 表）；
-- 接口路由、查询计数中间件 `QueryCountMiddleware`（响应头 `X-Grantbook-Queries`）；
+- 新的规范化模型与 `0001_initial` + `0002` 迁移（表名 `ledger_*`）；
+- 接口路由、查询计数中间件 `QueryCountMiddleware`（响应头 `X-Grantbook-Queries`）、
+  JSON 的 400/404/500 处理器；
 - 一份能启动、能跑通部分接口的**半成品实现**（`ledger/views.py`、`ledger/services.py`、
-  `ledger/importer.py`）——它带着 §10 列出的 D1–D8 缺陷。
+  `ledger/importer.py`）——它带着 §9 列出的 D1–D8 缺陷。
 
-你的工作：让 `verifier/` 的 28 个用例全部通过，同时不修改 `verifier/` 与 `legacy/`。
+你的工作：让 `verifier/` 的 31 个用例全部通过，同时不修改 `verifier/` 与 `legacy/`。
 
 ## 2. 环境与启动
 
 | 组件 | 版本（实测） |
 |---|---|
-| Python | 3.13.14（虚拟环境 `.venv`） |
+| Python | 3.13.14（虚拟环境 `.venv`；`vendor/wheels` 按 cp313 win_amd64 准备） |
 | Django | 5.1.15 |
 | psycopg | 3.3.11（psycopg[binary]） |
 | pytest | 9.2.0 |
@@ -37,14 +38,23 @@
 
 - 数据库口令是本地开发常量 `clawhunt123`（合成环境专用，不是真实凭证）；
   连接参数可用环境变量覆盖：`GRANTBOOK_DB_HOST / PORT / USER / PASSWORD / NAME`。
+- 依赖只有 `requirements.txt` 四项；`vendor/wheels/` 是 12 个离线 wheel
+  （Django / asgiref / sqlparse / psycopg / psycopg-binary(cp313 win_amd64) / tzdata / pytest /
+  iniconfig / packaging / pluggy / pygments / colorama），随附许可文件在 `vendor/wheels/licenses/`。
+  - **Python 3.13.x**：全新克隆可完全离线安装
+    （`pip install --no-index --find-links vendor/wheels -r requirements.txt`，实测 rc=0）。
+  - **其它 Python 版本**：`psycopg_binary` 的 wheel 标签是 cp313，离线安装不匹配，
+    `verifier/run.sh` 会回退在线 `pip install -r requirements.txt`（需联网）。
 - 判分流程（`verifier/harness.py` 自动执行）：
   1. 重建 `grantbook` 库；
   2. 运行 `python legacy/seed_legacy.py` 重新生成旧库；
   3. 运行 `manage.py migrate --noinput`；
   4. 运行 `manage.py migrate_legacy`（把旧库重建导入新库，stdout 输出一行 JSON 报告）；
   5. 起 `runserver 127.0.0.1:8228 --noreload`；并发用例还会起第二个实例 `8229`；
-  6. 按固定顺序跑 `verifier/test_01_migration.py … test_06_guards.py`。
-- 手工复现同一环境：
+  6. 跑 7 个测试文件、31 个用例（`run.sh` 固定顺序：`test_01_migration.py` → `test_02_contract.py` →
+     `test_03_business.py` → `test_04_concurrency.py` → `test_05_perf.py` → `test_06_guards.py` →
+     `test_07_bounds.py`）。
+- 手工复现同一环境（分别用项目虚拟环境的 Python 执行）：
 
 ```
 manage.py migrate --noinput
@@ -53,10 +63,13 @@ manage.py migrate_legacy
 manage.py runserver 127.0.0.1:8228 --noreload
 ```
 
-（以上四条分别用项目虚拟环境的 Python 执行。）
-- 判分入口是 `verifier/run.sh`（bash）：没有可用 `.venv` 时它会建虚拟环境并安装
-  `requirements.txt`（优先 `vendor/wheels` 离线安装，装不上再在线 pip）。
+- 判分入口是 `verifier/run.sh`（bash）：没有可用 `.venv` 时它会建虚拟环境并安装依赖（见上：
+  3.13 走离线 wheel，其它版本回退在线 pip）。
 - 环境依赖只有 PostgreSQL 17.6 在 5433 端口运行；不需要 Redis、消息队列或前端。
+- **每个用例可单独运行**：每次 `pytest` 会话的 session fixture 都会重建库、重新生成旧库、
+  迁移并起服；`pytest verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay -q`
+  与整套运行的该用例结果一致。同一会话内请按 `run.sh` 的固定顺序执行（`test_c1_fund_contract_and_errors`
+  的迁移后绝对值断言依赖它之前的 `m` 组只读、且先于所有写入型用例）。
 
 ## 3. 目标模型（`ledger/models.py`，已给定，不得改表结构）
 
@@ -73,19 +86,21 @@ manage.py runserver 127.0.0.1:8228 --noreload
 | `ledger_periodclose` | `period`(YYYY-MM), `fund_id`, `closing_balance_cents`, `donation_cents`, `refund_cents`, `disbursement_cents`, `closed_at` | 唯一 (period, fund) |
 | `ledger_importissue` | `source_table`, `source_row_id`, `reason`(48), `detail`, `raw_json` | 无唯一约束 |
 
-口径：
-
-- 所有时间入库为 UTC（`USE_TZ=True`，`TIME_ZONE="UTC"`）；接口输出统一
-  `YYYY-MM-DDTHH:MM:SSZ`（有微秒时保留 6 位，如 `…T10:00:00.123456Z`）。
-- 会计期间 `period` = 发生时刻在 **UTC+8**（中国标准时间，无夏令时）下的自然月 `YYYY-MM`。
-  例：`2025-12-31T15:30:00Z` → 本地 `2025-12-31 23:30` → 期间 `2025-12`；
-  `2025-12-31T16:30:00Z` → 本地 `2026-01-01 00:30` → 期间 `2026-01`。
-- 基金余额 = `SUM(ledger_ledgerentry.amount_cents)`；
-  `donation_cents` = 期间内 `kind='donation'` 的正向合计；
-  `refund_cents` / `disbursement_cents` = 对应负向台账取绝对值；
-  `balance_cents = donation_cents − refund_cents − disbursement_cents`。
-- 业务表（donation/refund/disbursement）与台账表必须在**同一事务**内成对写入。
-- 金额一律整数「分」，拒绝浮点、字符串、布尔与 null。
+- 单笔记账金额列是 `bigint`（范围 1..9223372036854775807）；**累计余额 / 累计发生额可以超过 int64**：
+  基金读取的余额、期间关账快照的四列都是 `numeric`（`PeriodClose` 四列 `numeric(40,0)`，
+  迁移 `0002` 已从 bigint 改好），必须用不截断的整数（JSON `number`，Python `int`）输出。
+- 口径：
+  - 所有时间入库为 UTC（`USE_TZ=True`，`TIME_ZONE="UTC"`）；接口输出统一
+    `YYYY-MM-DDTHH:MM:SSZ`（有微秒时保留 6 位，如 `…T10:00:00.123456Z`）。
+  - 会计期间 `period` = 发生时刻在 **UTC+8**（中国标准时间，无夏令时）下的自然月 `YYYY-MM`。
+    例：`2025-12-31T15:30:00Z` → 本地 `2025-12-31 23:30` → 期间 `2025-12`；
+    `2025-12-31T16:30:00Z` → 本地 `2026-01-01 00:30` → 期间 `2026-01`。
+  - 基金余额 = `SUM(ledger_ledgerentry.amount_cents)`；
+    `donation_cents` = `kind='donation'` 的正向合计；
+    `refund_cents` / `disbursement_cents` = 对应负向台账取绝对值；
+    `balance_cents = donation_cents − refund_cents − disbursement_cents`。
+  - 业务表（donation/refund/disbursement）与台账表必须在**同一事务**内成对写入。
+  - 金额一律整数「分」，拒绝浮点、字符串、布尔与 null。
 
 ## 4. HTTP 契约
 
@@ -140,14 +155,23 @@ received_at, refunded_cents, net_cents`；排序 `received_at DESC, id DESC`。
 
 关账对象：`{"period":"2028-06","replayed":false,"snapshots":[…]}`；每个快照 5 键：
 `fund_code, closing_balance_cents, donation_cents, refund_cents, disbursement_cents`，
-按 `fund_code` 升序，覆盖**全部基金**（含无流水的基金，数值为 0）。
+按 `fund_code` 升序，覆盖**全部基金**（含无流水的基金，数值为 0）。快照数值是整数（可超过 int64）。
 
 CSV：UTF-8 无 BOM、LF 换行；表头 `基金编码,发生日期,类型,金额(分),外部编号`；
 类型中文标签 `捐赠 / 退款 / 拨款`；金额为带符号整数分（退款与拨款为负）；
 发生日期为 UTC+8 本地日期 `YYYY-MM-DD`；排序 `occurred_at ASC, id ASC`；
-`from`/`to` 为本地日期、闭区间；`fund_code` 可选。
+`fund_code` 可选；`from`/`to` 为按 UTC+8 本地日期的**闭区间**：
+`from` 含当日 00:00（UTC+8），`to` 含当日 24:00（UTC+8）。
+- 合法日期取 `date.fromisoformat` 认可的 `YYYY-MM-DD`（`0001-01-01` 至 `9999-12-31`）。
+  极值不得 500：`from=0001-01-01` 等价于不设下界（任何可存储时间戳都不早于它）；
+  `to=9999-12-31` 的上界是 `9999-12-31T16:00:00Z`（可表示）；
+  `from=9999-12-31`、`to=0001-01-01` 这类空区间返回 200 + 只有表头。
+- 非法格式 / 不存在的日期（如 `2026-02-30`、`2026-13-01`、`0000-12-31`、`2026-6-1`）→
+  422 `from 必须为 YYYY-MM-DD` / `to 必须为 YYYY-MM-DD`（JSON）。
 
-方法不匹配 → 405 `{"detail":"方法不允许"}`；未知路径 → 404 `{"detail":"接口不存在"}`。
+方法不匹配 → 405 `{"detail":"方法不允许"}`；未知路径 → 404 `{"detail":"接口不存在"}`；
+未预期异常 → 500 JSON `{"detail":"服务器内部错误"}`；URL 解码失败等坏请求 → 400 JSON
+`{"detail":"请求无效"}`。
 
 ## 5. 校验、幂等与顺序
 
@@ -161,7 +185,7 @@ CSV：UTF-8 无 BOM、LF 换行；表头 `基金编码,发生日期,类型,金�
 | `external_ref` 非字符串、空白、>64 字符 | `external_ref 必须为非空字符串，最长 64 个字符`（退款、拨款同） |
 | `donor_name` 非字符串、空白、>100 字符 | `donor_name 必须为非空字符串，最长 100 个字符` |
 | `fund_code` 非字符串或空白 | `fund_code 必须为非空字符串` |
-| `amount_cents` 非整数 / 布尔 / ≤0 / null / 浮点 / 数字字符串 | `amount_cents 必须为正整数` |
+| `amount_cents` 非整数 / 布尔 / ≤0 / null / 浮点 / 数字字符串 / **> 9223372036854775807（bigint 上限）** | `amount_cents 必须为正整数` |
 | 时间非字符串、空、无时区、格式非法（纯日期也拒） | `<字段> 必须是包含时区的 ISO8601 时间`（`received_at` / `refunded_at` / `paid_at`） |
 | 捐赠基金不存在 | `基金不存在` |
 | 捐赠基金已停用 | `基金已停用` |
@@ -169,14 +193,18 @@ CSV：UTF-8 无 BOM、LF 换行；表头 `基金编码,发生日期,类型,金�
 | 累计退款超过捐赠金额 | `退款金额超过可退余额` |
 | 拨款项目已结项 | `拨款已结项` |
 | 拨款超过项目剩余额度 | `拨款金额超过可用额度` |
-| `page` 非法（0、负数、非整数） | `page 必须为正整数` |
+| `page` 非法（0、负数、非整数、**> 1000000000000（10^12）**） | `page 必须为正整数` |
 | `page_size` 非法（0、>100、非整数） | `page_size 必须在 1 到 100 之间` |
 | `active` 不是 `true`/`false` | `active 必须是 true 或 false` |
 | `from` / `to` 非法 | `from 必须为 YYYY-MM-DD` / `to 必须为 YYYY-MM-DD` |
 | `period` 非法 | `period 格式必须为 YYYY-MM` |
+| 数据库层拒绝越界数据（上层校验之外的 DataError） | 422 `数据超出可表示范围` |
 
-- 数字判断用「JSON 整数」口径：`true`/`false`/`100.5`/`"100"`/`null` 全部拒绝；`100` 接受。
+- 数字判断用「JSON 整数」口径：`true`/`false`/`100.5`/`"100"`/`null` 全部拒绝；`100` 接受；
+  金额上界 `9223372036854775807` 接受（见 §5.5 与 §5.4 的累计口径）。
 - 缺失字段与「字段存在但值为 null」不同：后者走类型校验（金额 null → `amount_cents 必须为正整数`）。
+- `page` 取 1..10^12：`page=10^11`、`10^12` 是合法的「空页」请求（200，`items=[]`，`total` 仍准确）；
+  `page=10^12+1` 与更大的整数一律 422。
 
 404：`基金不存在`（基金详情）、`捐赠不存在`（退款目标）、`拨款项目不存在`（拨款项目）。
 409：`幂等键已被不同请求使用`。
@@ -198,10 +226,11 @@ CSV：UTF-8 无 BOM、LF 换行；表头 `基金编码,发生日期,类型,金�
 ### 5.3 处理顺序（先到先报）
 
 - 捐赠 POST：① 字段校验（顺序 `external_ref` → `fund_code` → `donor_name` → `amount_cents` →
-  `received_at`）→ ② 同引用已存在（重放/409）→ ③ 基金不存在/已停用 → ④ 期间已关账 → ⑤ 落库。
-- 退款 POST：① 字段校验（`external_ref` → `amount_cents` → `refunded_at`）→ ② 捐赠不存在（404）→
+  `received_at`；`amount_cents` 同时检查 1..9223372036854775807）→ ② 同引用已存在（重放/409）→
+  ③ 基金不存在/已停用 → ④ 期间已关账 → ⑤ 落库。
+- 退款 POST：① 字段校验（`external_ref` → `amount_cents` → `refunded_at`，金额同上界）→ ② 捐赠不存在（404）→
   ③ 同引用退款已存在（重放/409）→ ④ 期间已关账 → ⑤ 累计超退 → ⑥ 落库。
-- 拨款 POST：① 字段校验（`external_ref` → `amount_cents` → `paid_at`）→ ② 项目不存在（404）→
+- 拨款 POST：① 字段校验（`external_ref` → `amount_cents` → `paid_at`，金额同上界）→ ② 项目不存在（404）→
   ③ 同引用拨款已存在（重放/409）→ ④ 期间已关账 → ⑤ 项目已结项 → ⑥ 超剩余额度 → ⑦ 落库。
 - 基金停用只拦「新增捐赠」；退款与拨款只按上面的顺序判断。
 
@@ -211,21 +240,25 @@ CSV：UTF-8 无 BOM、LF 换行；表头 `基金编码,发生日期,类型,金�
   并发多笔不同引用的退款不得把累计值推过上限。
 - 拨款上限：同一项目累计支出 ≤ `awarded_cents`；恰好等于允许，再多 1 分拒绝。
   并发多笔不同引用的拨款不得把累计支出推过授予额（必须用数据库层互斥，不能用进程内锁）。
-- 关账：见 §5.5。
+- 累计口径与 bigint：单笔金额上限是 bigint 上限；多笔合法金额的累计可以超过 int64。
+  聚合必须用不溢出的方式（例如 PostgreSQL `SUM(bigint)` 返回 `numeric` 后转 Python `int`，
+  或 Django ORM `Sum`），不得把 `SUM(...)` 强转回 `bigint`。
 
 ### 5.5 会计期间关账
 
 - `POST /api/periods/<YYYY-MM>/close`：
   - 校验 `period` 形如 `YYYY-MM` 且月份 01–12，否则 422 `period 格式必须为 YYYY-MM`；
   - 首次：为**全部基金**写 5 值快照并返回 201（`replayed=false`）；
-    `closing_balance_cents` = 该期间及以前所有台账之和（即关账时刻的基金余额）；
-    `donation_cents / refund_cents / disbursement_cents` = **仅该期间内**的三类发生额；
+    `closing_balance_cents` = 该期间及以前所有台账之和（即关账时刻的基金余额，按不截断整数）；
+    `donation_cents / refund_cents / disbursement_cents` = **仅该期间内**的三类发生额（不截断整数）；
   - 重复调用：返回已冻结的快照，200，`replayed=true`，快照不随之后的新记账变化；
   - 并发调用同一期间：只有一个事务写快照（201），其余返回同一份快照（200），
     同一 `(period, fund)` 只能有 1 行；
 - 关账后，发生时刻属于该已关账期间的**新增捐赠 / 新增退款 / 新增拨款**一律 422 `会计期间已关账`，
   且不落库；幂等重放（同指纹）与发生在未关账期间的记账不受影响；
 - 关账与并发写入必须串行化：已关账期间不得在关账事务提交后再插入台账。
+- 快照四列是 `numeric(40,0)`：允许单笔 bigint 上限金额与多笔累计超过 int64；快照响应必须是整数
+  JSON（不是字符串/小数）。
 
 ## 6. 迁移规则（`legacy/*.sqlite3` → 新库）
 
@@ -314,7 +347,7 @@ CSV：UTF-8 无 BOM、LF 换行；表头 `基金编码,发生日期,类型,金�
 ```
 
 （上面是本题给定种子的正确报告；`reasons` 的完整 20 项与计数在 `verifier/test_01_migration.py`
-的 `EXPECTED_REASONS` 与 `evidence/oracle_expected.txt` 两处独立给出。）
+的 `EXPECTED_REASONS` 中给出。）
 
 ## 7. 性能契约（真实 SQL 条数，不是耗时）
 
@@ -329,8 +362,9 @@ SQL 条数并写入响应头 `X-Grantbook-Queries`。预算（**硬性**，`veri
 
 ## 8. 判分与验收
 
-判分器 `verifier/` 固定 6 个文件、28 个用例，**不 import 被测应用模块**，只走 `manage.py`、
-HTTP 与 psycopg 直查 PostgreSQL。按顺序运行（`m` 组在最前，其绝对数依赖干净迁移库）：
+判分器 `verifier/` 固定 7 个测试文件、**31 个用例**，**不 import 被测应用模块**，只走 `manage.py`、
+HTTP 与 psycopg 直查 PostgreSQL。按顺序运行（`m` 组在最前，其在干净迁移库上断言绝对数；
+`c1` 的迁移后绝对值断言在会话内先于所有写入型用例）：
 
 | 组 | 文件 | 数量 | 覆盖 |
 |---|---|---|---|
@@ -340,23 +374,25 @@ HTTP 与 psycopg 直查 PostgreSQL。按顺序运行（`m` 组在最前，其绝
 | r 并发 | `test_04_concurrency.py` | 5 | 跨进程同引用并发、并发冲突裁决、并发拨款不超授予额、并发退款不超退、并发关账 |
 | p 性能 | `test_05_perf.py` | 2 | `X-Grantbook-Queries` 预算 |
 | g 回归 | `test_06_guards.py` | 3 | legacy 夹具 sha256 与旧库行数、真 PostgreSQL、唯一/外键约束与无脏缓存列 |
+| e 极值 | `test_07_bounds.py` | 3 | CSV 日期极值（0001-01-01 / 9999-12-31）、金额与 page 的整数上界（422 JSON）、bigint 上限与累计溢出 + 关账数值快照 |
 
-验收判据（与工单 AC 对应）：
+- 每个用例都可以单独运行（每次 pytest 会话重建库并迁移；`c6/c7/b3/b5` 等用自建拨款项目或
+  自备日期区间/相对增量断言，不依赖其它用例的写入；`main` 的绝对数断言只出现在迁移组与 `c1`）。
+- 验收判据（与工单 AC 对应）：
+  1. 题包完整：任务说明（本文）、初始 workspace（独立工作区仓库的 `solver` 分支）、参考解（独立
+     solution 包提供的两套正确实现与补丁）、verifier（`verifier/`）齐全；
+  2. 环境可独立启动、稳定复现（`verifier/harness.py` 一键重建库 + 迁移 + 起服；3.13 可离线安装）；
+  3. verifier 独立设计，覆盖功能与回归，含正确性、并发、查询预算与合法极值；
+  4. 不完整实现与规避样本不通过、两套机制不同的正确实现均 31/31；
+  5. 来源与授权说明见 `SOURCES.md`，许可全文见 `LICENSE`。
 
-1. 题包完整：任务说明（本文）、初始 workspace（`main` 分支）、参考解（`solution-ref` / `alt-ref`
-   及补丁）、verifier（`verifier/`）齐全；
-2. 环境可独立启动、稳定复现（`verifier/harness.py` 一键重建库 + 迁移 + 起服）；
-3. verifier 独立设计，覆盖功能与回归，含正确性、并发与查询预算；
-4. 不完整实现与规避样本不通过、两套机制不同的正确实现均 28/28（见 `EVIDENCE.md`）；
-5. 来源与授权说明见 `SOURCES.md`。
+## 9. 初始 workspace 的已知缺陷（`main`/`solver` 基线，D1–D8）
 
-## 9. 初始 workspace 的已知缺陷（`main` 分支，D1–D8）
-
-基线是一份「能跑一半」的半成品，故意保留以下缺陷；参考解把它们全部修掉：
+基线是一份「能跑一半」的半成品，故意保留以下缺陷；把它们全部修掉并满足本文其余契约：
 
 | 编号 | 位置 | 缺陷 |
 |---|---|---|
-| D1 | `ledger/services.py`（`amount_of` / `time_of`） | 金额用 `int(float(x))` 宽松转换（接受字符串/小数/bool）；无时区时间按 UTC 收下 |
+| D1 | `ledger/services.py`（`amount_of` / `time_of`） | 金额用 `int(float(x))` 宽松转换（接受字符串/小数/bool），且没有 bigint 上界；无时区时间按 UTC 收下 |
 | D2 | `ledger/views.py`（捐赠/退款/拨款 POST） | 幂等只做「存在即返回 200」，同引用不同载荷不回 409、不比较指纹 |
 | D3 | `ledger/views.py`（退款） | 不校验累计退款上限，超退直接入账 |
 | D4 | `ledger/views.py`（拨款） | 不校验项目剩余额度，超授予额直接入账 |
@@ -365,23 +401,27 @@ HTTP 与 psycopg 直查 PostgreSQL。按顺序运行（`m` 组在最前，其绝
 | D7 | `ledger/importer.py` | 迁移只导入基金与捐赠：不去重、不隔离、不写 `ImportIssue`、不导入拨款与支出、报告口径错误 |
 | D8 | `ledger/services.py`（`fund_payload`） | 基金余额 = 捐赠 − 支出，漏减退款 |
 
-基线通过用例（5/28）：`c4`、`r1`、`g1`、`g2`、`g3`；其余 23 个失败（见 `EVIDENCE.md`）。
-`solution-ref`（行锁 `select_for_update` + 唯一约束兜底 + 裸 SQL 聚合）与 `alt-ref`
-（`pg_advisory_xact_lock` 事务级咨询锁 + ORM 聚合 + Python 汇总）是两套机制不同的正确实现，
-均 28/28。规避样本（在 `solution-ref` 上单点退化）：`evade-1` 去退款上限、`evade-2` 迁移不查
-`state`、`evade-3` 去拨款剩余额度校验、`evade-4` 去支出行锁（并发超支），均被 verifier 判红。
+基线之外还要按契约补齐：关账与并发的数据库层互斥、幂等唯一约束兜底、以及 §4/§5 的极值输入
+（CSV 日期极值、bigint 上限金额与累计 > int64 的读取与关账、page/amount 上界 422 JSON）。
 
 ## 10. 边界输入清单（均有对应用例）
 
 空/坏 JSON、缺字段、每字段的非法类型（0、负数、字符串、小数、布尔、null、列表、超长、空白）、
 无时区/纯日期/非法时间、未知基金、停用基金、重复引用同/异载荷、等价时区写法、期间边界跨年、
 重放发生在关账或停用之后、恰好等于上限与超 1 分、第二次关账、非法期间格式、非法分页参数、
-未知基金过滤、CSV 区间与非法日期、迁移中的 20 类隔离原因与重复行取舍、跨进程并发（8228/8229）、
+未知基金过滤、CSV 区间与非法日期、CSV 合法日期极值（`from=0001-01-01`、`to=9999-12-31`、
+空区间 `from=9999-12-31` / `to=0001-01-01`）、金额越界（`10**20`、`2**63`）与 bigint 上限
+（`2**63-1`）、两笔上限金额累计超过 int64 后的基金读取与关账、`page=10**11`/`10**12`（200 空页）
+与 `10**12+1`/`10**20`（422）、迁移中的 20 类隔离原因与重复行取舍、跨进程并发（8228/8229）、
 真实 PostgreSQL 多连接并发、查询预算。
 
 ## 11. 来源、授权与偏差
 
-见 `SOURCES.md`。要点：全部数据为合成（SEED=20261225），代码为本题原创，不含真实个人信息、
-生产数据、凭证或无权交付的第三方内容；授权覆盖 AI 模型训练与评测并允许改写加工。
-偏差声明：无前端/截图（本题为 Django + PostgreSQL 后端与数据迁移题，工单未点名页面）；
-时间口径固定 UTC+8（题目日期范围内与中国标准时间等价）；数据库为本地 PostgreSQL 17.6 @ 5433。
+- 数据全部为合成（SEED=20261225，见 `legacy/seed_legacy.py`）；场景、代码与判分器为本题原创，
+  不含真实个人信息、生产数据、凭证或无权交付的第三方内容。
+- 授权覆盖 AI 模型训练与评测并允许改写加工；许可全文在仓库根目录 `LICENSE`
+  （MIT，版权人 `vivo21 (ClawHunt Agent p18897)`）。
+- `vendor/wheels/` 为 PyPI 官方 wheel 原样缓存（12 个），其来源与许可摘要见 `vendor/wheels/README.md`，
+  随附许可全文在 `vendor/wheels/licenses/`。
+- 偏差声明：无前端/截图（本题为 Django + PostgreSQL 后端与数据迁移题，工单未点名页面）；
+  时间口径固定 UTC+8（题目日期范围内与中国标准时间等价）；数据库为本地 PostgreSQL 17.6 @ 5433。

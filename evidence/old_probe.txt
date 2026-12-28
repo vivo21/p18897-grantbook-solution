@@ -1,0 +1,10 @@
+# old solution-ref 297741aba0041c3dd44259a1ca21322917406d69 (Round-1 reviewed) live probes
+D3 CSV from=0001-01-01 -> HTTP 500 text/html; charset=utf-8 | <!doctype html> <html lang="en"> <head> <title>Server Error (500)</title> </head> <body> <h1>Server Error (500
+D3 CSV to=9999-12-31 -> HTTP 500 text/html; charset=utf-8 | <!doctype html> <html lang="en"> <head> <title>Server Error (500)</title> </head> <body> <h1>Server Error (500
+D3 CSV from=0001-01-02 -> HTTP 200 text/csv; charset=utf-8 | 基金编码,发生日期,类型,金额(分),外部编号 F-GEN,2025-11-02,捐赠,100000,D-001 F-GEN,2025-11-03,捐赠,50000,D-002 F-GEN,2025-11-05,拨款,-
+D4 page=99999999999999999999 -> HTTP 500 text/html; charset=utf-8 | <!doctype html> <html lang="en"> <head> <title>Server Error (500)</title> </head> <body> <h1>Server Error (500
+D4 page=99999999999 -> HTTP 200 application/json | {"items": [], "total": 22, "page": 99999999999, "page_size": 20}
+D4 amount=10**20 -> HTTP 500 text/html; charset=utf-8 | <!doctype html> <html lang="en"> <head> <title>Server Error (500)</title> </head> <body> <h1>Server Error (500
+D5 amount=2**63-1 -> HTTP 201 application/json | {"id": 23, "external_ref": "probe-max-1", "fund_code": "F-HOPE", "donor_name": "\u63a2\u9488", "amount_cents":
+D5 GET /api/funds after max -> HTTP 500 text/html; charset=utf-8 | <!doctype html> <html lang="en"> <head> <title>Server Error (500)</title> </head> <body> <h1>Server Error (500
+D5 GET /api/funds/F-HOPE after max -> HTTP 500 text/html; charset=utf-8 | <!doctype html> <html lang="en"> <head> <title>Server Error (500)</title> </head> <body> <h1>Server Error (500

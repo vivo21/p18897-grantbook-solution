@@ -1,8 +1,8 @@
 diff --git a/ledger/services.py b/ledger/services.py
-index 97ef7d7..6bd9f80 100644
+index 56ffb79..d320d46 100644
 --- a/ledger/services.py
 +++ b/ledger/services.py
-@@ -367,11 +367,7 @@ def create_disbursement(grant_code, body):
+@@ -373,11 +373,7 @@ def create_disbursement(grant_code, body):
          grant = Grant.objects.filter(code=grant_code).first()
          if grant is None:
              raise ApiError(404, "拨款项目不存在")

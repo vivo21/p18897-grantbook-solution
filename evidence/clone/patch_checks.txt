@@ -1,6 +1,0 @@
-﻿solution/apply.patch apply --check on clean main rc=0
-alt/fix.patch apply --check on clean main rc=0
-evade-1.patch apply --check on solution tree rc=0
-evade-2.patch apply --check on solution tree rc=0
-evade-3.patch apply --check on solution tree rc=0
-evade-4.patch apply --check on solution tree rc=0

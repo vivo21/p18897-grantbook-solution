@@ -1,10 +1,10 @@
 diff --git a/ledger/importer.py b/ledger/importer.py
-index f2970bc..9c21231 100644
+index b11fcaa..66bbbb3 100644
 --- a/ledger/importer.py
 +++ b/ledger/importer.py
 @@ -1,12 +1,7 @@
 -"""legacy SQLite → PostgreSQL 数据迁移（initial workspace / main：半成品，缺陷 D7）。
-+"""legacy SQLite → PostgreSQL 数据迁移（solution-ref，规则见 TASK.md §7）。
++"""legacy SQLite → PostgreSQL 数据迁移（solution-ref，规则见 TASK.md §6）。
  
 -现状：只把旧基金和旧捐赠「能读多少读多少」塞进新表——
 -- 不去重、不隔离、不写 ImportIssue；空引用、坏金额、坏时间直接跳过；
@@ -12,7 +12,7 @@ index f2970bc..9c21231 100644
 -- 拨款项目与支出整块没做；
 -- 报告里的 imported/quarantined/balances 与实际口径不一致。
 -
--目标规则（TASK.md §7）要求重建式导入 + 去重 + 隔离 + 拨款/支出 + 精确报告。
+-目标规则（TASK.md §6）要求重建式导入 + 去重 + 隔离 + 拨款/支出 + 精确报告。
 +导入是「重建式」的：清空目标域表后按固定规则全量导入，重复执行结果一致。
 +任何不合格的旧行都进 ImportIssue（带 reason），不进入业务表。
  """
@@ -379,13 +379,13 @@ index f2970bc..9c21231 100644
          "balances": {code: balances[code] for code in sorted(balances)},
      }
 diff --git a/ledger/services.py b/ledger/services.py
-index 5213aac..97ef7d7 100644
+index c25a723..56ffb79 100644
 --- a/ledger/services.py
 +++ b/ledger/services.py
-@@ -1,100 +1,157 @@
+@@ -1,100 +1,163 @@
 -"""grantbook 旧版业务辅助（initial workspace / main：半成品重构）。
 -
--基线的六个缺陷（编号与 TASK.md §10 对应）：
+-基线的六个缺陷（编号与 TASK.md §9 对应）：
 -- D1 金额与时间校验宽松（字符串/小数/bool 当金额，无时区时间当 UTC）；
 -- D3 退款不校验上限；
 -- D4 拨款不校验剩余额度；
@@ -466,7 +466,13 @@ index 5213aac..97ef7d7 100644
 -    if value <= 0:
 +def _check_amount(body, name="amount_cents"):
 +    value = _field(body, name)
-+    if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
++    # 金额是 PostgreSQL bigint 列：1..9223372036854775807（2**63-1）；越界是 422 而不是 DB 异常
++    if (
++        not isinstance(value, int)
++        or isinstance(value, bool)
++        or value <= 0
++        or value > 9223372036854775807
++    ):
          raise ApiError(422, "%s 必须为正整数" % name)
      return value
  
@@ -517,18 +523,18 @@ index 5213aac..97ef7d7 100644
 +    with connection.cursor() as cur:
 +        if fund_ids is None:
 +            cur.execute(
-+                "SELECT fund_id, kind, COALESCE(SUM(amount_cents), 0)::bigint "
++                "SELECT fund_id, kind, COALESCE(SUM(amount_cents), 0) "
 +                "FROM ledger_ledgerentry GROUP BY fund_id, kind"
 +            )
 +        else:
 +            cur.execute(
-+                "SELECT fund_id, kind, COALESCE(SUM(amount_cents), 0)::bigint "
++                "SELECT fund_id, kind, COALESCE(SUM(amount_cents), 0) "
 +                "FROM ledger_ledgerentry WHERE fund_id = ANY(%s) GROUP BY fund_id, kind",
 +                [list(fund_ids)],
 +            )
 +        agg = {}
 +        for fund_id, kind, total in cur.fetchall():
-+            agg.setdefault(fund_id, {})[kind] = total
++            agg.setdefault(fund_id, {})[kind] = int(total)
 +    return agg
 +
 +
@@ -595,7 +601,7 @@ index 5213aac..97ef7d7 100644
      return {
          "id": donation.id,
          "external_ref": donation.external_ref,
-@@ -108,9 +165,114 @@ def donation_payload(donation, replayed):
+@@ -108,9 +171,114 @@ def donation_payload(donation, replayed):
      }
  
  
@@ -713,7 +719,7 @@ index 5213aac..97ef7d7 100644
      return {
          "id": refund.id,
          "external_ref": refund.external_ref,
-@@ -118,20 +280,213 @@ def refund_payload(refund, replayed):
+@@ -118,20 +286,214 @@ def refund_payload(refund, replayed):
          "amount_cents": refund.amount_cents,
          "refunded_at": iso_z(refund.refunded_at),
          "replayed": replayed,
@@ -798,7 +804,7 @@ index 5213aac..97ef7d7 100644
          "replayed": replayed,
 -        "remaining_cents": grant.awarded_cents - spent,
 +        "remaining_cents": remaining,
-+    }
+     }
 +
 +
 +def create_disbursement(grant_code, body):
@@ -858,11 +864,11 @@ index 5213aac..97ef7d7 100644
 +def _snapshot(fund_code, closing, donation, refund, disbursement):
 +    return {
 +        "fund_code": fund_code,
-+        "closing_balance_cents": closing,
-+        "donation_cents": donation,
-+        "refund_cents": refund,
-+        "disbursement_cents": disbursement,
-     }
++        "closing_balance_cents": int(closing),
++        "donation_cents": int(donation),
++        "refund_cents": int(refund),
++        "disbursement_cents": int(disbursement),
++    }
 +
 +
 +def close_period(period):
@@ -892,12 +898,13 @@ index 5213aac..97ef7d7 100644
 +        # 一次聚合，内存里按期间累计
 +        with connection.cursor() as cur:
 +            cur.execute(
-+                "SELECT fund_id, kind, period, COALESCE(SUM(amount_cents), 0)::bigint "
++                "SELECT fund_id, kind, period, COALESCE(SUM(amount_cents), 0) "
 +                "FROM ledger_ledgerentry GROUP BY fund_id, kind, period"
 +            )
 +            rows = cur.fetchall()
 +        per_fund = {}
 +        for fund_id, kind, row_period, total in rows:
++            total = int(total)  # numeric SUM → Python int（累计可超过 int64）
 +            entry = per_fund.setdefault(fund_id, {"closing": 0, "donation": 0, "refund": 0, "disbursement": 0})
 +            if row_period <= period:
 +                entry["closing"] += total
@@ -935,51 +942,74 @@ index 5213aac..97ef7d7 100644
 +        ]
 +    return {"period": period, "replayed": False, "snapshots": snapshots}, 201
 diff --git a/ledger/views.py b/ledger/views.py
-index a5ceb51..4164d1f 100644
+index 9217ea6..78b80cc 100644
 --- a/ledger/views.py
 +++ b/ledger/views.py
-@@ -1,10 +1,6 @@
+@@ -1,30 +1,27 @@
 -"""grantbook 接口层（initial workspace / main：半成品重构的胖视图）。
-+"""grantbook 接口层（solution-ref）：薄视图，业务规则在 services。
++"""grantbook 接口层（参考解）：薄视图，业务规则在 services。
  
--这里的实现能跑、接口形状大体在，但带着 TASK.md §10 列出的缺陷：
+-这里的实现能跑、接口形状大体在，但带着 TASK.md §9 列出的缺陷：
 -- D2 幂等只做「存在即返回」，同引用不同载荷不回 409；
 -- D5 关账只写快照、不拦截已关账期间的三类写入，且快照口径是全部历史；
 -- D6 列表 N+1；
 -其余 D1/D3/D4/D8 在 services.py，D7 在 importer.py。
 +统一错误体 {"detail": "<中文说明>"}；成功体为 JSON（CSV 除外）。
++未预期异常也走 JSON：URLconf 注册了 handler400/404/500。
  """
  import csv
  import io
-@@ -12,17 +8,14 @@ import json
+ import json
  import re
- from datetime import date, datetime, time, timedelta, timezone
+-from datetime import date, datetime, time, timedelta, timezone
++from datetime import date
  
 -from django.db import connection, transaction
 -from django.db.models import Sum
-+from django.db import connection
++from django.db import DataError, connection
  from django.http import HttpResponse, JsonResponse
  
  from . import services
  from .errors import ApiError
 -from .models import Disbursement, Donation, Fund, Grant, LedgerEntry, PeriodClose, Refund
--from .util import CST, iso_z, local_period
-+from .util import CST, iso_z
+-from .util import CST, iso_z, local_day_end_utc, local_day_start_utc, local_period
++from .util import CST, local_day_end_utc, local_day_start_utc
  
  _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 -_PERIOD_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
  _KIND_LABELS = {"donation": "捐赠", "refund": "退款", "disbursement": "拨款"}
  
++# page 上界（10^12）与 page_size ≤ 100 保证 (page-1)*page_size 远小于 PostgreSQL OFFSET 的 int64 上限
++_PAGE_MAX = 10 ** 12
++
  
-@@ -42,6 +35,7 @@ def _api(view):
+ def json_not_found(request, exception=None):
+     return JsonResponse({"detail": "接口不存在"}, status=404)
+@@ -48,8 +45,12 @@ def _api(view):
+             return view(request, *args, **kwargs)
+         except ApiError as exc:
              return JsonResponse({"detail": exc.detail}, status=exc.status)
++        except DataError:
++            # 数据库层拒绝的越界数据统一为 422 JSON（例如绕过上层校验的极端数值）
++            return JsonResponse({"detail": "数据超出可表示范围"}, status=422)
  
      wrapper.__name__ = view.__name__
 +    wrapper.__doc__ = view.__doc__
      return wrapper
  
  
-@@ -95,10 +89,7 @@ def funds_list(request):
+@@ -77,10 +78,6 @@ def _int_param(request, name, default, low, high, message):
+     return value
+ 
+ 
+-# page 上界（10^12）与 page_size ≤ 100 保证 (page-1)*page_size 远小于 PostgreSQL OFFSET 的 int64 上限
+-_PAGE_MAX = 10 ** 12
+-
+-
+ @_api
+ def health(request):
+     if request.method != "GET":
+@@ -107,10 +104,7 @@ def funds_list(request):
              active = False
          else:
              raise ApiError(422, "active 必须是 true 或 false")
@@ -991,7 +1021,7 @@ index a5ceb51..4164d1f 100644
      return JsonResponse({"items": items, "total": len(items)})
  
  
-@@ -106,76 +97,24 @@ def funds_list(request):
+@@ -118,76 +112,24 @@ def funds_list(request):
  def fund_detail(request, fund_code):
      if request.method != "GET":
          return _method_not_allowed()
@@ -1005,7 +1035,7 @@ index a5ceb51..4164d1f 100644
  @_api
  def donations_collection(request):
      if request.method == "GET":
-         page = _int_param(request, "page", 1, 1, None, "page 必须为正整数")
+         page = _int_param(request, "page", 1, 1, _PAGE_MAX, "page 必须为正整数")
 -        page_size = _int_param(request, "page_size", 20, 1, 100, "page_size 必须在 1 到 100 之间")
 +        page_size = _int_param(
 +            request, "page_size", 20, 1, 100, "page_size 必须在 1 到 100 之间"
@@ -1075,7 +1105,7 @@ index a5ceb51..4164d1f 100644
      return _method_not_allowed()
  
  
-@@ -184,33 +123,8 @@ def donation_refund(request, donation_id):
+@@ -196,33 +138,8 @@ def donation_refund(request, donation_id):
      if request.method != "POST":
          return _method_not_allowed()
      body = _json_object(request)
@@ -1111,7 +1141,7 @@ index a5ceb51..4164d1f 100644
  
  
  @_api
-@@ -218,82 +132,16 @@ def grant_disbursements(request, grant_code):
+@@ -230,82 +147,16 @@ def grant_disbursements(request, grant_code):
      if request.method != "POST":
          return _method_not_allowed()
      body = _json_object(request)
@@ -1198,7 +1228,7 @@ index a5ceb51..4164d1f 100644
  
  
  def _date_param(request, name):
-@@ -317,6 +165,7 @@ def ledger_csv(request):
+@@ -329,20 +180,22 @@ def ledger_csv(request):
          fund_code = None
      from_date = _date_param(request, "from")
      to_date = _date_param(request, "to")
@@ -1206,7 +1236,24 @@ index a5ceb51..4164d1f 100644
      where = []
      params = []
      if fund_code is not None:
-@@ -337,6 +186,7 @@ def ledger_csv(request):
+         where.append("f.code = %s")
+         params.append(fund_code)
+     if from_date is not None:
++        # 本地日 0001-01-01 的 UTC 下界早于 Python datetime 可表示范围（年 0）→ 不设下界
+         start = local_day_start_utc(from_date)
+         if start is not None:
+             where.append("e.occurred_at >= %s")
+             params.append(start)
+     if to_date is not None:
+-        end = local_day_end_utc(to_date)
++        # 闭区间上界 = 次日 00:00（UTC+8）= 当日 16:00Z；9999-12-31 也可表示
+         where.append("e.occurred_at < %s")
+-        params.append(end)
++        params.append(local_day_end_utc(to_date))
+     sql = (
+         "SELECT f.code, e.occurred_at, e.kind, e.amount_cents, e.ref "
+         "FROM ledger_ledgerentry e JOIN ledger_fund f ON f.id = e.fund_id"
+@@ -350,6 +203,7 @@ def ledger_csv(request):
      if where:
          sql += " WHERE " + " AND ".join(where)
      sql += " ORDER BY e.occurred_at ASC, e.id ASC"

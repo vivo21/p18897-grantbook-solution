@@ -1,8 +1,8 @@
 diff --git a/ledger/services.py b/ledger/services.py
-index 97ef7d7..97dc887 100644
+index 56ffb79..39b24a0 100644
 --- a/ledger/services.py
 +++ b/ledger/services.py
-@@ -389,8 +389,7 @@ def create_disbursement(grant_code, body):
+@@ -395,8 +395,7 @@ def create_disbursement(grant_code, body):
          if grant.status != "active":
              raise ApiError(422, "拨款已结项")
          remaining_before = grant.awarded_cents - _grant_spent(grant.id)
