@@ -30,7 +30,7 @@ def test_p1_fund_list_query_budget():
 
 
 def test_p2_donation_page_query_budget_and_refund_totals():
-    # 自备 6 笔捐赠（F-GEN，2027-01），保证两页各 5 条，不依赖其它用例写入的数据
+    # 自备 6 笔捐赠（F-GEN，2030-01，晚于其它用例的日期），保证两页各 5 条，不依赖其它用例写入的数据
     for i in range(1, 7):
         r = H.post(
             "/api/donations",
@@ -39,7 +39,7 @@ def test_p2_donation_page_query_budget_and_refund_totals():
                 "fund_code": "F-GEN",
                 "donor_name": "分页人",
                 "amount_cents": 100 * i,
-                "received_at": "2027-01-0%dT10:00:00+08:00" % i,
+                "received_at": "2030-01-0%dT10:00:00+08:00" % i,
             },
         )
         assert r.status == 201, r
