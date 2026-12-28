@@ -45,17 +45,18 @@ def test_b1_ledger_conservation_and_fund_totals():
         "SELECT COALESCE(-SUM(amount_cents),0) FROM ledger_ledgerentry WHERE kind='refund'"
     )
 
-    # 一连串写操作后仍然守恒：捐赠、退款、拨款各写一条台账
+    # 一连串写操作后仍然守恒：捐赠、退款、拨款各写一条台账（自建专用拨款项目，独立额度 10000）
+    H.make_grant("G-B1", "F-GEN", 10000)
     hope_before = H.fund("F-HOPE").json
     gen_before = H.fund("F-GEN").json
     d = _donation("b1-don", "F-HOPE", 5000, "2026-07-01T09:00:00" + CST)
     r = _refund(d["id"], "b1-r1", 2000, "2026-07-02T09:00:00" + CST)
     assert r.status == 201, r
     r = H.post(
-        "/api/grants/G-OPEN/disbursements",
+        "/api/grants/G-B1/disbursements",
         {"external_ref": "b1-disb-1", "amount_cents": 3000, "paid_at": "2026-07-02T10:00:00" + CST},
     )
-    assert r.status == 201 and r.json["remaining_cents"] == 47000, r
+    assert r.status == 201 and r.json["remaining_cents"] == 7000, r
 
     hope_after = H.fund("F-HOPE").json
     gen_after = H.fund("F-GEN").json
@@ -107,37 +108,38 @@ def test_b2_refund_cap_across_multiple_partial_refunds():
 
 
 def test_b3_disbursement_remaining_across_multiple_grants():
-    # G-OPEN 初始剩余 50000，b1 已支出 3000 → 47000
+    # 自建专用拨款项目（独立额度 47000），不依赖先前用例是否已经支出过迁移项目
+    H.make_grant("G-B3", "F-GEN", 47000)
     r = H.post(
-        "/api/grants/G-OPEN/disbursements",
+        "/api/grants/G-B3/disbursements",
         {"external_ref": "b3-d1", "amount_cents": 20000, "paid_at": "2026-07-03T09:00:00" + CST},
     )
     assert r.status == 201 and r.json["remaining_cents"] == 27000, r
     r = H.post(
-        "/api/grants/G-OPEN/disbursements",
+        "/api/grants/G-B3/disbursements",
         {"external_ref": "b3-d2", "amount_cents": 20000, "paid_at": "2026-07-03T10:00:00" + CST},
     )
     assert r.status == 201 and r.json["remaining_cents"] == 7000, r
     r = H.post(
-        "/api/grants/G-OPEN/disbursements",
+        "/api/grants/G-B3/disbursements",
         {"external_ref": "b3-d3", "amount_cents": 7001, "paid_at": "2026-07-03T11:00:00" + CST},
     )
     assert r.status == 422 and r.json == {"detail": "拨款金额超过可用额度"}, r
     r = H.post(
-        "/api/grants/G-OPEN/disbursements",
+        "/api/grants/G-B3/disbursements",
         {"external_ref": "b3-d4", "amount_cents": 7000, "paid_at": "2026-07-03T12:00:00" + CST},
     )
     assert r.status == 201 and r.json["remaining_cents"] == 0, r
     r = H.post(
-        "/api/grants/G-OPEN/disbursements",
+        "/api/grants/G-B3/disbursements",
         {"external_ref": "b3-d5", "amount_cents": 1, "paid_at": "2026-07-03T13:00:00" + CST},
     )
     assert r.status == 422 and r.json == {"detail": "拨款金额超过可用额度"}, r
 
     assert H.scalar(
-        "SELECT COALESCE(SUM(x.amount_cents),0) FROM ledger_disbursement x JOIN ledger_grant g ON g.id=x.grant_id WHERE g.code='G-OPEN'"
-    ) == 500000
-    assert H.scalar("SELECT awarded_cents FROM ledger_grant WHERE code='G-OPEN'") == 500000
+        "SELECT COALESCE(SUM(x.amount_cents),0) FROM ledger_disbursement x JOIN ledger_grant g ON g.id=x.grant_id WHERE g.code='G-B3'"
+    ) == 47000
+    assert H.scalar("SELECT awarded_cents FROM ledger_grant WHERE code='G-B3'") == 47000
     assert H.scalar("SELECT external_ref FROM ledger_disbursement WHERE external_ref='b3-d3'") is None
     # 其它拨款项目不受影响
     assert H.scalar("SELECT status FROM ledger_grant WHERE code='G-CLOSE'") == "active"
@@ -230,35 +232,47 @@ def test_b4_period_close_snapshot_and_frozen_entries():
 
 
 def test_b5_csv_ordering_range_and_sums():
-    r = H.get("/api/reports/ledger.csv?fund_code=F-HOPE&from=2026-07-01&to=2026-07-31")
+    # 自备 6 行（F-HOPE，2026-10，只有本用例的数据）验证 CSV 排序、中文标签、符号与合计
+    before = H.fund("F-HOPE").json
+    d = _donation("b5-don", "F-HOPE", 5000, "2026-10-01T09:00:00" + CST)
+    r = _refund(d["id"], "b5-r1", 2000, "2026-10-02T09:00:00" + CST)
+    assert r.status == 201, r
+    d2 = _donation("b5-don2", "F-HOPE", 1000, "2026-10-03T09:00:00" + CST)
+    r = _refund(d["id"], "b5-r2", 400, "2026-10-04T09:00:00" + CST)
+    assert r.status == 201, r
+    r = _refund(d["id"], "b5-r3", 400, "2026-10-05T09:00:00" + CST)
+    assert r.status == 201, r
+    r = _refund(d2["id"], "b5-r4", 200, "2026-10-06T09:00:00" + CST)
+    assert r.status == 201, r
+
+    r = H.get("/api/reports/ledger.csv?fund_code=F-HOPE&from=2026-10-01&to=2026-10-31")
     assert r.status == 200, r
     assert r.text.startswith("基金编码,发生日期,类型,金额(分),外部编号\n"), r.text[:80]
     rows = list(csv.reader(io.StringIO(r.text)))[1:]
     assert rows == [
-        ["F-HOPE", "2026-07-01", "捐赠", "5000", "b1-don"],
-        ["F-HOPE", "2026-07-02", "退款", "-2000", "b1-r1"],
-        ["F-HOPE", "2026-07-03", "捐赠", "1000", "b2-don"],
-        ["F-HOPE", "2026-07-03", "捐赠", "500", "b2-don2"],
-        ["F-HOPE", "2026-07-04", "退款", "-400", "b2-r1"],
-        ["F-HOPE", "2026-07-05", "退款", "-400", "b2-r2"],
-        ["F-HOPE", "2026-07-06", "退款", "-200", "b2-r3"],
+        ["F-HOPE", "2026-10-01", "捐赠", "5000", "b5-don"],
+        ["F-HOPE", "2026-10-02", "退款", "-2000", "b5-r1"],
+        ["F-HOPE", "2026-10-03", "捐赠", "1000", "b5-don2"],
+        ["F-HOPE", "2026-10-04", "退款", "-400", "b5-r2"],
+        ["F-HOPE", "2026-10-05", "退款", "-400", "b5-r3"],
+        ["F-HOPE", "2026-10-06", "退款", "-200", "b5-r4"],
     ], rows
     amounts = [int(row[3]) for row in rows]
-    assert sum(amounts) == 3500
+    assert sum(amounts) == 3000
 
-    r = H.get("/api/reports/ledger.csv?fund_code=F-HOPE&from=2026-07-04&to=2026-07-05")
+    r = H.get("/api/reports/ledger.csv?fund_code=F-HOPE&from=2026-10-04&to=2026-10-05")
     rows = list(csv.reader(io.StringIO(r.text)))[1:]
     assert rows == [
-        ["F-HOPE", "2026-07-04", "退款", "-400", "b2-r1"],
-        ["F-HOPE", "2026-07-05", "退款", "-400", "b2-r2"],
+        ["F-HOPE", "2026-10-04", "退款", "-400", "b5-r2"],
+        ["F-HOPE", "2026-10-05", "退款", "-400", "b5-r3"],
     ], rows
 
     item = H.fund("F-HOPE").json
-    assert item["balance_cents"] == H.BALANCES["F-HOPE"] + 3500
-    assert item["donation_cents"] == H.BALANCES["F-HOPE"] + 6500
-    assert item["refund_cents"] == 3000
+    assert item["balance_cents"] == before["balance_cents"] + 3000
+    assert item["donation_cents"] == before["donation_cents"] + 6000
+    assert item["refund_cents"] == before["refund_cents"] + 3000
     assert item["balance_cents"] == H.db_balance("F-HOPE")
     # 无筛选时行数 = 台账总行数（迁移行 + 本次新增行全部在）
     all_rows = list(csv.reader(io.StringIO(H.get("/api/reports/ledger.csv").text)))[1:]
     assert len(all_rows) == H.scalar("SELECT count(*) FROM ledger_ledgerentry")
-    assert len(all_rows) >= 40
+    assert len(all_rows) >= 36

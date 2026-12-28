@@ -395,3 +395,16 @@ def db_balance(code):
         "JOIN ledger_fund f ON f.id = e.fund_id WHERE f.code = %s",
         (code,),
     )
+
+
+def make_grant(code, fund_code, awarded_cents, status="active"):
+    """测试夹具：在已迁移的基金下直接建一个专用拨款项目。
+
+    只新增 ledger_grant 行（不新增基金），因此不会改变基金列表/关账快照的基金集合；
+    供 c6/b1/b3 等用例自建独立额度，避免对先前用例的副作用依赖。
+    """
+    execute(
+        "INSERT INTO ledger_grant (code, fund_id, awarded_cents, status) "
+        "SELECT %s, f.id, %s, %s FROM ledger_fund f WHERE f.code = %s",
+        (code, int(awarded_cents), status, fund_code),
+    )

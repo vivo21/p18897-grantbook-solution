@@ -30,12 +30,26 @@ def test_p1_fund_list_query_budget():
 
 
 def test_p2_donation_page_query_budget_and_refund_totals():
+    # 自备 6 笔捐赠（F-GEN，2027-01），保证两页各 5 条，不依赖其它用例写入的数据
+    for i in range(1, 7):
+        r = H.post(
+            "/api/donations",
+            {
+                "external_ref": "p2-don-%d" % i,
+                "fund_code": "F-GEN",
+                "donor_name": "分页人",
+                "amount_cents": 100 * i,
+                "received_at": "2027-01-0%dT10:00:00+08:00" % i,
+            },
+        )
+        assert r.status == 201, r
     r = H.get("/api/donations?fund_code=F-GEN&page=1&page_size=5")
     assert r.status == 200, r
     assert r.json["page_size"] == 5 and len(r.json["items"]) == 5
     assert r.json["total"] == H.scalar(
         "SELECT count(*) FROM ledger_donation d JOIN ledger_fund f ON f.id=d.fund_id WHERE f.code='F-GEN'"
     )
+    assert [x["external_ref"] for x in r.json["items"]] == ["p2-don-6", "p2-don-5", "p2-don-4", "p2-don-3", "p2-don-2"]
     queries = _queries(r)
     assert queries <= 4, "GET /api/donations 一页 5 条执行了 %d 条 SQL（预算 ≤ 4）" % queries
     for row in r.json["items"]:

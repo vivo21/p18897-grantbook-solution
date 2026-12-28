@@ -1,9 +1,9 @@
-"""时间、金额与期间口径（TASK.md §5、§6）。
+"""时间、金额与期间口径（TASK.md §3、§5、§6）。
 
 本文件在任何分支都保持逐字节一致：参考解与第二实现共用同一口径。
 """
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 
 # 中国标准时间固定 UTC+8（无夏令时；题目日期范围内与 Asia/Shanghai 等价）
 CST = timezone(timedelta(hours=8))
@@ -25,6 +25,26 @@ def iso_z(dt):
 def local_period(dt):
     """会计期间 = 发生时刻在 UTC+8 下的自然月 YYYY-MM。"""
     return dt.astimezone(CST).strftime("%Y-%m")
+
+
+def local_day_end_utc(day):
+    """本地日 day 的次日 00:00（UTC+8）对应的 UTC 时刻（= 当日 16:00Z；固定 +8，无夏令时）。
+
+    返回 CSV 日期闭区间的「不含上界」。9999-12-31 也在此可表示（9999-12-31T16:00:00Z）。
+    """
+    return datetime.combine(day, time(16, 0), tzinfo=UTC)
+
+
+def local_day_start_utc(day):
+    """本地日 day 00:00（UTC+8）对应的 UTC 时刻。
+
+    本地日 0001-01-01 的下界早于 Python datetime 可表示范围（年 0），此时返回 None，
+    表示不设下界：任何可存储的 occurred_at 都不早于该本地日。
+    """
+    try:
+        return local_day_end_utc(day) - timedelta(days=1)
+    except OverflowError:
+        return None
 
 
 def parse_iso_tz(value):

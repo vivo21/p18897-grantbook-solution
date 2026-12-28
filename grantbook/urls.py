@@ -3,7 +3,9 @@ from django.urls import path
 
 from ledger import views
 
+handler400 = "ledger.views.json_bad_request"
 handler404 = "ledger.views.json_not_found"
+handler500 = "ledger.views.json_server_error"
 
 urlpatterns = [
     path("api/health", views.health),

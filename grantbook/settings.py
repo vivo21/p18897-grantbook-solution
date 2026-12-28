@@ -15,7 +15,7 @@ ALLOWED_HOSTS = ["*"]
 INSTALLED_APPS = ["ledger"]
 
 MIDDLEWARE = [
-    # 查询计数必须最外层：性能契约看 X-Grantbook-Queries（TASK.md §8）
+    # 查询计数必须最外层：性能契约看 X-Grantbook-Queries（TASK.md §7）
     "ledger.middleware.QueryCountMiddleware",
     "django.middleware.common.CommonMiddleware",
 ]
@@ -44,7 +44,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# 判分环境契约常量（TASK.md §4/§5/§6/§7）
+# 判分环境契约常量（TASK.md §4/§5/§6/§7/§8）
 GRANTBOOK_LEGACY_DB = str(BASE_DIR / "legacy" / "legacy.sqlite3")
 GRANTBOOK_PAGE_SIZE_DEFAULT = 20
 GRANTBOOK_PAGE_SIZE_MAX = 100

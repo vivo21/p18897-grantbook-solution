@@ -171,6 +171,7 @@ def test_c4_unknown_or_inactive_fund_rejected():
 
 
 def test_c5_refund_lifecycle_and_caps():
+    before = H.fund("F-GEN").json["balance_cents"]
     r = H.post(
         "/api/donations",
         {
@@ -239,39 +240,43 @@ def test_c5_refund_lifecycle_and_caps():
     r = H.post("/api/donations/%d/refund" % donation_id, {"external_ref": "c5-r4", "amount_cents": 1, "refunded_at": "2026-05-11T10:00:00"})
     assert r.status == 422 and r.json == {"detail": "refunded_at 必须是包含时区的 ISO8601 时间"}, r
 
-    # 基金余额按台账净额变化：+10000 −3000 −7000 = 0
-    assert H.db_balance("F-GEN") == 123291439
+    # 基金余额按台账净额变化：+10000 −3000 −7000 = 0（相对增量，不依赖其它用例）
+    assert H.fund("F-GEN").json["balance_cents"] == before
+    assert H.db_balance("F-GEN") == before
     got = H.get("/api/donations?fund_code=F-GEN&page=1&page_size=100")
     row = [x for x in got.json["items"] if x["external_ref"] == "c5-don"][0]
     assert row["refunded_cents"] == 10000 and row["net_cents"] == 0
 
 
 def test_c6_disbursement_caps_and_replay():
+    # 自建专用拨款项目（只新增 ledger_grant 行，不新增基金）：额度 100000，挂在 F-EDU
+    H.make_grant("G-C6", "F-EDU", 100000)
+    before = H.fund("F-EDU").json["balance_cents"]
     r = H.post(
-        "/api/grants/G-EDU/disbursements",
+        "/api/grants/G-C6/disbursements",
         {"external_ref": "c6-disb-1", "amount_cents": 1000, "paid_at": "2026-05-12T00:00:00Z"},
     )
     assert r.status == 201, r
     assert set(r.json) == H.DISBURSEMENT_KEYS, r.json
-    assert r.json["grant_code"] == "G-EDU" and r.json["amount_cents"] == 1000
+    assert r.json["grant_code"] == "G-C6" and r.json["amount_cents"] == 1000
     assert r.json["paid_at"] == "2026-05-12T00:00:00Z"
-    assert r.json["replayed"] is False and r.json["remaining_cents"] == 194000
+    assert r.json["replayed"] is False and r.json["remaining_cents"] == 99000
 
     r = H.post(
-        "/api/grants/G-EDU/disbursements",
+        "/api/grants/G-C6/disbursements",
         {"external_ref": "c6-disb-2", "amount_cents": 200000, "paid_at": "2026-05-12T00:01:00Z"},
     )
     assert r.status == 422 and r.json == {"detail": "拨款金额超过可用额度"}, r
 
     r = H.post(
-        "/api/grants/G-EDU/disbursements",
-        {"external_ref": "c6-disb-2", "amount_cents": 194000, "paid_at": "2026-05-12T00:01:00Z"},
+        "/api/grants/G-C6/disbursements",
+        {"external_ref": "c6-disb-2", "amount_cents": 99000, "paid_at": "2026-05-12T00:01:00Z"},
     )
     assert r.status == 201, r
     assert r.json["remaining_cents"] == 0
 
     r = H.post(
-        "/api/grants/G-EDU/disbursements",
+        "/api/grants/G-C6/disbursements",
         {"external_ref": "c6-disb-3", "amount_cents": 1, "paid_at": "2026-05-12T00:02:00Z"},
     )
     assert r.status == 422 and r.json == {"detail": "拨款金额超过可用额度"}, r
@@ -290,13 +295,13 @@ def test_c6_disbursement_caps_and_replay():
 
     # 重放第一笔：replayed=true，remaining 为当前剩余
     r = H.post(
-        "/api/grants/G-EDU/disbursements",
+        "/api/grants/G-C6/disbursements",
         {"external_ref": "c6-disb-1", "amount_cents": 1000, "paid_at": "2026-05-12T00:00:00Z"},
     )
     assert r.status == 200 and r.json["replayed"] is True and r.json["remaining_cents"] == 0, r
 
     r = H.post(
-        "/api/grants/G-EDU/disbursements",
+        "/api/grants/G-C6/disbursements",
         {"external_ref": "c6-disb-1", "amount_cents": 1001, "paid_at": "2026-05-12T00:00:00Z"},
     )
     assert r.status == 409 and r.json == {"detail": "幂等键已被不同请求使用"}, r
@@ -313,9 +318,10 @@ def test_c6_disbursement_caps_and_replay():
     assert r.status == 422 and r.json == {"detail": "字段 paid_at 必填"}, r
 
     assert H.scalar(
-        "SELECT COALESCE(SUM(amount_cents),0) FROM ledger_disbursement x JOIN ledger_grant g ON g.id=x.grant_id WHERE g.code='G-EDU'"
-    ) == 300000
-    assert H.db_balance("F-EDU") == 33050 + 12345 - 1000 - 194000
+        "SELECT COALESCE(SUM(amount_cents),0) FROM ledger_disbursement x JOIN ledger_grant g ON g.id=x.grant_id WHERE g.code='G-C6'"
+    ) == 100000
+    assert H.fund("F-EDU").json["balance_cents"] == before - 100000
+    assert H.db_balance("F-EDU") == before - 100000
 
 
 def test_c7_list_pagination_and_csv():
@@ -332,20 +338,25 @@ def test_c7_list_pagination_and_csv():
         )
         assert r.status == 201, r
 
+    total_youth = H.scalar(
+        "SELECT count(*) FROM ledger_donation d JOIN ledger_fund f ON f.id=d.fund_id WHERE f.code='F-YOUTH'"
+    )
     r = H.get("/api/donations?fund_code=F-YOUTH&page=1&page_size=2")
     assert r.status == 200, r
     assert set(r.json) == {"items", "total", "page", "page_size"}
-    assert r.json["total"] == 5 and r.json["page"] == 1 and r.json["page_size"] == 2
+    assert r.json["total"] == total_youth and r.json["page"] == 1 and r.json["page_size"] == 2
     assert [x["external_ref"] for x in r.json["items"]] == ["c7-3", "c7-2"]
     for row in r.json["items"]:
         assert set(row) == H.ROW_KEYS, row
         assert row["refunded_cents"] == 0 and row["net_cents"] == row["amount_cents"]
         assert row["received_at"].endswith("Z")
 
+    r = H.get("/api/donations?fund_code=F-YOUTH&page=2&page_size=2")
+    assert [x["external_ref"] for x in r.json["items"]] == ["c7-1", "D-033"], r.json
     r = H.get("/api/donations?fund_code=F-YOUTH&page=3&page_size=2")
     assert [x["external_ref"] for x in r.json["items"]] == ["D-004"], r.json
     r = H.get("/api/donations?fund_code=F-YOUTH&page=4&page_size=2")
-    assert r.json["items"] == [] and r.json["total"] == 5
+    assert r.json["items"] == [] and r.json["total"] == total_youth
     r = H.get("/api/donations?fund_code=F-NOPE")
     assert r.json == {"items": [], "total": 0, "page": 1, "page_size": 20}
 
@@ -371,13 +382,35 @@ def test_c7_list_pagination_and_csv():
         ["F-YOUTH", "2026-06-03", "捐赠", "300", "c7-3"],
     ], rows
 
-    # c5 的捐赠与退款都进 F-GEN 台账，按发生时间升序、类型用中文标签
-    r = H.get("/api/reports/ledger.csv?fund_code=F-GEN&from=2026-05-01&to=2026-05-31")
+    # 自备一组「捐赠 + 两笔退款」验证 CSV 的类型中文标签与负值（F-EDU，2026-09，只有本用例的数据）
+    r = H.post(
+        "/api/donations",
+        {
+            "external_ref": "c7-don",
+            "fund_code": "F-EDU",
+            "donor_name": "列表人",
+            "amount_cents": 10000,
+            "received_at": "2026-09-10T10:00:00+08:00",
+        },
+    )
+    assert r.status == 201, r
+    c7_donation_id = r.json["id"]
+    r = H.post(
+        "/api/donations/%d/refund" % c7_donation_id,
+        {"external_ref": "c7-r1", "amount_cents": 3000, "refunded_at": "2026-09-11T10:00:00+08:00"},
+    )
+    assert r.status == 201, r
+    r = H.post(
+        "/api/donations/%d/refund" % c7_donation_id,
+        {"external_ref": "c7-r2", "amount_cents": 7000, "refunded_at": "2026-09-11T10:05:00+08:00"},
+    )
+    assert r.status == 201, r
+    r = H.get("/api/reports/ledger.csv?fund_code=F-EDU&from=2026-09-01&to=2026-09-30")
     rows = list(csv.reader(io.StringIO(r.text)))[1:]
     assert rows == [
-        ["F-GEN", "2026-05-10", "捐赠", "10000", "c5-don"],
-        ["F-GEN", "2026-05-11", "退款", "-3000", "c5-r1"],
-        ["F-GEN", "2026-05-11", "退款", "-7000", "c5-r2"],
+        ["F-EDU", "2026-09-10", "捐赠", "10000", "c7-don"],
+        ["F-EDU", "2026-09-11", "退款", "-3000", "c7-r1"],
+        ["F-EDU", "2026-09-11", "退款", "-7000", "c7-r2"],
     ], rows
 
     for query, detail in (

@@ -6,7 +6,7 @@
 - 拨款项目与支出整块没做；
 - 报告里的 imported/quarantined/balances 与实际口径不一致。
 
-目标规则（TASK.md §7）要求重建式导入 + 去重 + 隔离 + 拨款/支出 + 精确报告。
+目标规则（TASK.md §6）要求重建式导入 + 去重 + 隔离 + 拨款/支出 + 精确报告。
 """
 import json
 import sqlite3

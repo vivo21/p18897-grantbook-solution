@@ -1,6 +1,6 @@
 """manage.py migrate_legacy [--legacy PATH] [--report PATH]
 
-把旧 SQLite 台账按 TASK.md §7 规则重建导入 PostgreSQL，stdout 输出一行 JSON 报告。
+把旧 SQLite 台账按 TASK.md §6 规则重建导入 PostgreSQL，stdout 输出一行 JSON 报告。
 """
 import json
 

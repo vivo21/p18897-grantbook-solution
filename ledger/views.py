@@ -1,6 +1,6 @@
 """grantbook 接口层（initial workspace / main：半成品重构的胖视图）。
 
-这里的实现能跑、接口形状大体在，但带着 TASK.md §10 列出的缺陷：
+这里的实现能跑、接口形状大体在，但带着 TASK.md §9 列出的缺陷：
 - D2 幂等只做「存在即返回」，同引用不同载荷不回 409；
 - D5 关账只写快照、不拦截已关账期间的三类写入，且快照口径是全部历史；
 - D6 列表 N+1；
@@ -19,7 +19,7 @@ from django.http import HttpResponse, JsonResponse
 from . import services
 from .errors import ApiError
 from .models import Disbursement, Donation, Fund, Grant, LedgerEntry, PeriodClose, Refund
-from .util import CST, iso_z, local_period
+from .util import CST, iso_z, local_day_end_utc, local_day_start_utc, local_period
 
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _PERIOD_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
@@ -28,6 +28,14 @@ _KIND_LABELS = {"donation": "捐赠", "refund": "退款", "disbursement": "拨�
 
 def json_not_found(request, exception=None):
     return JsonResponse({"detail": "接口不存在"}, status=404)
+
+
+def json_bad_request(request, exception=None):
+    return JsonResponse({"detail": "请求无效"}, status=400)
+
+
+def json_server_error(request):
+    return JsonResponse({"detail": "服务器内部错误"}, status=500)
 
 
 def _method_not_allowed():
@@ -67,6 +75,10 @@ def _int_param(request, name, default, low, high, message):
     if value < low or (high is not None and value > high):
         raise ApiError(422, message)
     return value
+
+
+# page 上界（10^12）与 page_size ≤ 100 保证 (page-1)*page_size 远小于 PostgreSQL OFFSET 的 int64 上限
+_PAGE_MAX = 10 ** 12
 
 
 @_api
@@ -115,7 +127,7 @@ def fund_detail(request, fund_code):
 @_api
 def donations_collection(request):
     if request.method == "GET":
-        page = _int_param(request, "page", 1, 1, None, "page 必须为正整数")
+        page = _int_param(request, "page", 1, 1, _PAGE_MAX, "page 必须为正整数")
         page_size = _int_param(request, "page_size", 20, 1, 100, "page_size 必须在 1 到 100 之间")
         fund_code = request.GET.get("fund_code")
         if fund_code == "":
@@ -323,11 +335,12 @@ def ledger_csv(request):
         where.append("f.code = %s")
         params.append(fund_code)
     if from_date is not None:
-        start = datetime.combine(from_date, time.min, tzinfo=CST).astimezone(timezone.utc)
-        where.append("e.occurred_at >= %s")
-        params.append(start)
+        start = local_day_start_utc(from_date)
+        if start is not None:
+            where.append("e.occurred_at >= %s")
+            params.append(start)
     if to_date is not None:
-        end = datetime.combine(to_date + timedelta(days=1), time.min, tzinfo=CST).astimezone(timezone.utc)
+        end = local_day_end_utc(to_date)
         where.append("e.occurred_at < %s")
         params.append(end)
     sql = (

@@ -64,12 +64,14 @@ class LedgerEntry(models.Model):
 
 
 class PeriodClose(models.Model):
+    # 快照列用 numeric(40,0)：单笔记账在 bigint 范围内，但同一基金/同一期间的累计可以超过 int64，
+    # 快照必须能容纳累计值（TASK.md §3、§5.5；迁移 0002 把五列从 bigint 改为 numeric）。
     period = models.CharField(max_length=7)
     fund = models.ForeignKey(Fund, on_delete=models.PROTECT, related_name="period_closes")
-    closing_balance_cents = models.BigIntegerField()
-    donation_cents = models.BigIntegerField()
-    refund_cents = models.BigIntegerField()
-    disbursement_cents = models.BigIntegerField()
+    closing_balance_cents = models.DecimalField(max_digits=40, decimal_places=0)
+    donation_cents = models.DecimalField(max_digits=40, decimal_places=0)
+    refund_cents = models.DecimalField(max_digits=40, decimal_places=0)
+    disbursement_cents = models.DecimalField(max_digits=40, decimal_places=0)
     closed_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
