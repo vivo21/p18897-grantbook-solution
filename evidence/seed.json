@@ -1,0 +1,12 @@
+{
+ "legacy_counts": {
+  "donations": 40,
+  "funds": 8,
+  "grants": 10,
+  "payouts": 18
+ },
+ "legacy_models_sha256": "7ffd36082893177ab0c3d870ad30ec77946324f02ea30009a96d18836e665c98",
+ "legacy_views_sha256": "392387e1dd14bc7e6b5aa5795afac94dccdd853ad8a3b23cb92088192560a9f5",
+ "seed": 20261225,
+ "seed_legacy_sha256": "8afb38d0a8478ab5fc4d7778bca128f2b6533d85732fd12171438d1cfbab7014"
+}

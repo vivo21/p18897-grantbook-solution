@@ -1,0 +1,35 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-grantbook-migration\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\deliverables\p18897-grantbook-migration
+collecting ... collected 28 items
+
+verifier/test_01_migration.py::test_m1_funds_imported_and_deduped PASSED [  3%]
+verifier/test_01_migration.py::test_m2_donations_amount_timezone_and_period PASSED [  7%]
+verifier/test_01_migration.py::test_m3_duplicates_voids_and_quarantine PASSED [ 10%]
+verifier/test_01_migration.py::test_m4_grants_and_payouts_rules PASSED   [ 14%]
+verifier/test_01_migration.py::test_m5_report_literals_and_conservation PASSED [ 17%]
+verifier/test_01_migration.py::test_m6_rerun_is_idempotent PASSED        [ 21%]
+verifier/test_02_contract.py::test_c1_fund_contract_and_errors PASSED    [ 25%]
+verifier/test_02_contract.py::test_c2_donation_create_replay_and_conflict PASSED [ 28%]
+verifier/test_02_contract.py::test_c3_donation_field_validation PASSED   [ 32%]
+verifier/test_02_contract.py::test_c4_unknown_or_inactive_fund_rejected PASSED [ 35%]
+verifier/test_02_contract.py::test_c5_refund_lifecycle_and_caps PASSED   [ 39%]
+verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay PASSED [ 42%]
+verifier/test_02_contract.py::test_c7_list_pagination_and_csv PASSED     [ 46%]
+verifier/test_03_business.py::test_b1_ledger_conservation_and_fund_totals PASSED [ 50%]
+verifier/test_03_business.py::test_b2_refund_cap_across_multiple_partial_refunds PASSED [ 53%]
+verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants PASSED [ 57%]
+verifier/test_03_business.py::test_b4_period_close_snapshot_and_frozen_entries PASSED [ 60%]
+verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums PASSED [ 64%]
+verifier/test_04_concurrency.py::test_r1_concurrent_same_ref_across_two_processes PASSED [ 67%]
+verifier/test_04_concurrency.py::test_r2_concurrent_conflicting_payloads_one_winner PASSED [ 71%]
+verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award PASSED [ 75%]
+verifier/test_04_concurrency.py::test_r4_concurrent_refunds_never_over_refund PASSED [ 78%]
+verifier/test_04_concurrency.py::test_r5_concurrent_period_close_single_frozen_snapshot PASSED [ 82%]
+verifier/test_05_perf.py::test_p1_fund_list_query_budget PASSED          [ 85%]
+verifier/test_05_perf.py::test_p2_donation_page_query_budget_and_refund_totals PASSED [ 89%]
+verifier/test_06_guards.py::test_g1_legacy_fixtures_untouched PASSED     [ 92%]
+verifier/test_06_guards.py::test_g2_real_postgresql_not_a_substitute_engine PASSED [ 96%]
+verifier/test_06_guards.py::test_g3_unique_and_foreign_key_constraints_present PASSED [100%]
+
+============================= 28 passed in 39.93s =============================

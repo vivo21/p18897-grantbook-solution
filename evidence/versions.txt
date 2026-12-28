@@ -1,0 +1,8 @@
+python: 3.13.14
+platform: Windows-11-10.0.26300-SP0
+Django: 5.1.15
+psycopg: 3.3.11
+psycopg-binary: 3.3.11
+pytest: 9.2.0
+tzdata: 2026.6
+PostgreSQL server: PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit

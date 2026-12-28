@@ -1,0 +1,1199 @@
+diff --git a/ledger/importer.py b/ledger/importer.py
+index f2970bc..9c21231 100644
+--- a/ledger/importer.py
++++ b/ledger/importer.py
+@@ -1,12 +1,7 @@
+-"""legacy SQLite → PostgreSQL 数据迁移（initial workspace / main：半成品，缺陷 D7）。
++"""legacy SQLite → PostgreSQL 数据迁移（solution-ref，规则见 TASK.md §7）。
+ 
+-现状：只把旧基金和旧捐赠「能读多少读多少」塞进新表——
+-- 不去重、不隔离、不写 ImportIssue；空引用、坏金额、坏时间直接跳过；
+-- 未过账（void/draft）与停用基金的捐赠也照样导入；
+-- 拨款项目与支出整块没做；
+-- 报告里的 imported/quarantined/balances 与实际口径不一致。
+-
+-目标规则（TASK.md §7）要求重建式导入 + 去重 + 隔离 + 拨款/支出 + 精确报告。
++导入是「重建式」的：清空目标域表后按固定规则全量导入，重复执行结果一致。
++任何不合格的旧行都进 ImportIssue（带 reason），不进入业务表。
+ """
+ import json
+ import sqlite3
+@@ -23,28 +18,51 @@ from .models import (
+     PeriodClose,
+     Refund,
+ )
+-from .util import local_period, parse_legacy_timestamp
++from .util import local_period, parse_legacy_money, parse_legacy_timestamp
+ 
+ FUND_KINDS = {"restricted", "unrestricted"}
++GRANT_STATUSES = {"active", "closed"}
+ 
++TABLES = ["legacy_funds", "legacy_donations", "legacy_grants", "legacy_payouts"]
+ 
+-def _naive_cents(text):
+-    try:
+-        raw = str(text or "").replace("$", "").replace(",", "").strip()
+-        if raw.startswith("(") and raw.endswith(")"):
+-            raw = "-" + raw[1:-1]
+-        return int(round(float(raw) * 100))
+-    except (TypeError, ValueError):
+-        return None
++
++class _Collector:
++    def __init__(self):
++        self.issues = []
++        self.reasons = {}
++
++    def add(self, table, row_id, reason, detail, raw):
++        self.issues.append(
++            ImportIssue(
++                source_table=table,
++                source_row_id=row_id,
++                reason=reason,
++                detail=detail,
++                raw_json=json.dumps(list(raw), ensure_ascii=False),
++            )
++        )
++        self.reasons[reason] = self.reasons.get(reason, 0) + 1
++
++    def quarantined(self, table):
++        return sum(1 for i in self.issues if i.source_table == table)
++
++
++def _clean(value):
++    return (value or "").strip() if isinstance(value, str) else ("" if value is None else str(value).strip())
+ 
+ 
+ def run(legacy_path):
+     conn = sqlite3.connect(legacy_path)
+     try:
+-        fund_rows = conn.execute("SELECT id, code, name, kind, active FROM legacy_funds ORDER BY id").fetchall()
+-        grant_rows = conn.execute("SELECT id, code, fund_code, awarded_cents, status FROM legacy_grants ORDER BY id").fetchall()
++        fund_rows = conn.execute(
++            "SELECT id, code, name, kind, active FROM legacy_funds ORDER BY id"
++        ).fetchall()
++        grant_rows = conn.execute(
++            "SELECT id, code, fund_code, awarded_cents, status FROM legacy_grants ORDER BY id"
++        ).fetchall()
+         donation_rows = conn.execute(
+-            "SELECT id, ext_ref, fund_code, donor, amount_text, received_text, state FROM legacy_donations ORDER BY id"
++            "SELECT id, ext_ref, fund_code, donor, amount_text, received_text, state "
++            "FROM legacy_donations ORDER BY id"
+         ).fetchall()
+         payout_rows = conn.execute(
+             "SELECT id, ext_ref, grant_code, amount_cents, paid_text FROM legacy_payouts ORDER BY id"
+@@ -52,55 +70,237 @@ def run(legacy_path):
+     finally:
+         conn.close()
+ 
++    collector = _Collector()
++
+     with transaction.atomic():
++        # 重建式导入：先清空目标域表（子表在前）
+         for model in (PeriodClose, LedgerEntry, Refund, Disbursement, Donation, Grant, Fund, ImportIssue):
+             model.objects.all().delete()
+ 
++        # ---------------- 基金 ----------------
+         fund_map = {}
+-        for row_id, code, name, kind, active in fund_rows:
+-            code = (code or "").strip()
+-            name = (name or "").strip()
+-            kind = (kind or "").strip()
+-            if not code or len(code) > 32 or not name or kind not in FUND_KINDS:
+-                continue  # D7：坏基金行直接丢，不记录隔离原因
++        for row in fund_rows:
++            row_id, code, name, kind, active = row
++            code, name, kind = _clean(code), _clean(name), _clean(kind)
++            if not code or len(code) > 32 or not name or len(name) > 100:
++                collector.add("legacy_funds", row_id, "bad_fund_field", "基金编码或名称不合法", row)
++                continue
++            if kind not in FUND_KINDS:
++                collector.add("legacy_funds", row_id, "bad_fund_kind", "基金类型不在 restricted/unrestricted 内", row)
++                continue
+             if code in fund_map:
++                collector.add("legacy_funds", row_id, "duplicate_fund_code", "基金编码重复，保留最小 id", row)
+                 continue
+-            fund = Fund.objects.create(code=code, name=name[:100], kind=kind, active=bool(active))
++            fund = Fund.objects.create(code=code, name=name, kind=kind, active=bool(active))
+             fund_map[code] = fund
+ 
+-        donation_count = 0
+-        balances = {code: 0 for code in fund_map}
+-        for row_id, ext_ref, fund_code, donor, amount_text, received_text, state in donation_rows:
+-            fund = fund_map.get((fund_code or "").strip())
+-            if fund is None:
++        # ---------------- 拨款项目 ----------------
++        grant_map = {}
++        for row in grant_rows:
++            row_id, code, fund_code, awarded, status = row
++            code, fund_code, status = _clean(code), _clean(fund_code), _clean(status)
++            if not code or len(code) > 32:
++                collector.add("legacy_grants", row_id, "bad_grant_field", "拨款编码不合法", row)
++                continue
++            if not isinstance(awarded, int) or isinstance(awarded, bool) or awarded <= 0:
++                collector.add("legacy_grants", row_id, "bad_grant_awarded", "授予金额不是正整数", row)
++                continue
++            if status not in GRANT_STATUSES:
++                collector.add("legacy_grants", row_id, "bad_grant_status", "拨款状态不在 active/closed 内", row)
++                continue
++            if fund_code not in fund_map:
++                collector.add("legacy_grants", row_id, "unknown_fund", "基金不存在或未导入", row)
++                continue
++            if code in grant_map:
++                collector.add("legacy_grants", row_id, "duplicate_grant_code", "拨款编码重复，保留最小 id", row)
++                continue
++            grant = Grant.objects.create(
++                code=code, fund=fund_map[fund_code], awarded_cents=awarded, status=status
++            )
++            grant_map[code] = grant
++
++        # ---------------- 捐赠 ----------------
++        donation_candidates = []
++        for row in donation_rows:
++            row_id, ext_ref, fund_code, donor, amount_text, received_text, state = row
++            ref, fund_code, donor_s, state_s = (
++                _clean(ext_ref),
++                _clean(fund_code),
++                _clean(donor),
++                _clean(state),
++            )
++            if not ref or len(ref) > 64:
++                collector.add("legacy_donations", row_id, "bad_donation_ref", "外部编号不合法", row)
++                continue
++            if not donor_s or len(donor_s) > 100:
++                collector.add("legacy_donations", row_id, "bad_donor", "捐赠人不合法", row)
++                continue
++            cents = parse_legacy_money(amount_text)
++            if cents is None:
++                collector.add("legacy_donations", row_id, "bad_amount", "金额文本无法解析", row)
++                continue
++            if cents <= 0:
++                collector.add("legacy_donations", row_id, "non_positive_amount", "金额必须为正", row)
+                 continue
+-            cents = _naive_cents(amount_text)
+             received_at = parse_legacy_timestamp(received_text)
+-            if cents is None or cents <= 0 or received_at is None:
+-                continue
+-            ref = (ext_ref or "").strip() or "legacy-%d" % row_id
+-            if len(ref) > 64:
+-                continue
+-            if Donation.objects.filter(external_ref=ref).exists():
+-                continue  # D7：按旧表 id 顺序保留第一条，而不是按发生时间最早
+-            # D7：不检查 state 是否为 posted、不检查基金是否停用
+-            Donation.objects.create(
+-                external_ref=ref,
+-                fund=fund,
+-                donor_name=(donor or "").strip()[:100] or "匿名",
+-                amount_cents=cents,
+-                received_at=received_at,
++            if received_at is None:
++                collector.add("legacy_donations", row_id, "bad_timestamp", "时间文本无法解析", row)
++                continue
++            if state_s != "posted":
++                collector.add("legacy_donations", row_id, "donation_not_posted", "状态不是 posted", row)
++                continue
++            if fund_code not in fund_map:
++                collector.add("legacy_donations", row_id, "unknown_fund", "基金不存在或未导入", row)
++                continue
++            if not fund_map[fund_code].active:
++                collector.add("legacy_donations", row_id, "inactive_fund", "基金已停用", row)
++                continue
++            donation_candidates.append(
++                {
++                    "source_id": row_id,
++                    "ref": ref,
++                    "fund_code": fund_code,
++                    "donor": donor_s,
++                    "amount_cents": cents,
++                    "received_at": received_at,
++                    "raw": row,
++                }
+             )
+-            LedgerEntry.objects.create(
+-                fund=fund,
+-                kind="donation",
+-                amount_cents=cents,
+-                ref=ref,
+-                occurred_at=received_at,
+-                period=local_period(received_at),
++
++        # 同一 external_ref 只保留 (received_at, source_id) 最小的一条
++        kept_donations = {}
++        for cand in sorted(donation_candidates, key=lambda c: (c["received_at"], c["source_id"])):
++            if cand["ref"] in kept_donations:
++                collector.add(
++                    "legacy_donations",
++                    cand["source_id"],
++                    "duplicate_donation_ref",
++                    "外部编号重复，保留发生时间最早的一条",
++                    cand["raw"],
++                )
++                continue
++            kept_donations[cand["ref"]] = cand
++
++        kept_donation_list = sorted(kept_donations.values(), key=lambda c: c["source_id"])
++        donation_objs = [
++            Donation(
++                external_ref=c["ref"],
++                fund=fund_map[c["fund_code"]],
++                donor_name=c["donor"],
++                amount_cents=c["amount_cents"],
++                received_at=c["received_at"],
+             )
+-            donation_count += 1
+-            balances[fund.code] += cents
++            for c in kept_donation_list
++        ]
++        Donation.objects.bulk_create(donation_objs)
++        LedgerEntry.objects.bulk_create(
++            [
++                LedgerEntry(
++                    fund=fund_map[c["fund_code"]],
++                    kind="donation",
++                    amount_cents=c["amount_cents"],
++                    ref=c["ref"],
++                    occurred_at=c["received_at"],
++                    period=local_period(c["received_at"]),
++                )
++                for c in kept_donation_list
++            ]
++        )
++
++        # ---------------- 拨款支出 ----------------
++        payout_candidates = []
++        for row in payout_rows:
++            row_id, ext_ref, grant_code, amount_cents, paid_text = row
++            ref, grant_code = _clean(ext_ref), _clean(grant_code)
++            if not ref or len(ref) > 64:
++                collector.add("legacy_payouts", row_id, "bad_payout_ref", "外部编号不合法", row)
++                continue
++            if not isinstance(amount_cents, int) or isinstance(amount_cents, bool) or amount_cents <= 0:
++                collector.add("legacy_payouts", row_id, "non_positive_amount", "金额必须为正整数", row)
++                continue
++            paid_at = parse_legacy_timestamp(paid_text)
++            if paid_at is None:
++                collector.add("legacy_payouts", row_id, "bad_timestamp", "时间文本无法解析", row)
++                continue
++            if grant_code not in grant_map:
++                collector.add("legacy_payouts", row_id, "orphan_payout", "拨款项目不存在或未导入", row)
++                continue
++            payout_candidates.append(
++                {
++                    "source_id": row_id,
++                    "ref": ref,
++                    "grant_code": grant_code,
++                    "amount_cents": amount_cents,
++                    "paid_at": paid_at,
++                    "raw": row,
++                }
++            )
++
++        # 同一 external_ref 只保留 (paid_at, source_id) 最小的一条
++        deduped = []
++        seen_refs = set()
++        for cand in sorted(payout_candidates, key=lambda c: (c["paid_at"], c["source_id"])):
++            if cand["ref"] in seen_refs:
++                collector.add(
++                    "legacy_payouts",
++                    cand["source_id"],
++                    "duplicate_payout_ref",
++                    "外部编号重复，保留支付时间最早的一条",
++                    cand["raw"],
++                )
++                continue
++            seen_refs.add(cand["ref"])
++            deduped.append(cand)
++
++        running = {}
++        kept_payouts = []
++        for cand in deduped:  # 已按 (paid_at, source_id) 排序
++            grant = grant_map[cand["grant_code"]]
++            if grant.status != "active":
++                collector.add("legacy_payouts", cand["source_id"], "grant_closed", "拨款项目不是 active", cand["raw"])
++                continue
++            spent = running.get(grant.code, 0)
++            if spent + cand["amount_cents"] > grant.awarded_cents:
++                collector.add(
++                    "legacy_payouts", cand["source_id"], "over_awarded", "累计支出超过授予金额", cand["raw"]
++                )
++                continue
++            running[grant.code] = spent + cand["amount_cents"]
++            kept_payouts.append(cand)
++
++        Disbursement.objects.bulk_create(
++            [
++                Disbursement(
++                    external_ref=c["ref"],
++                    grant=grant_map[c["grant_code"]],
++                    amount_cents=c["amount_cents"],
++                    paid_at=c["paid_at"],
++                )
++                for c in kept_payouts
++            ]
++        )
++        LedgerEntry.objects.bulk_create(
++            [
++                LedgerEntry(
++                    fund=grant_map[c["grant_code"]].fund,
++                    kind="disbursement",
++                    amount_cents=-c["amount_cents"],
++                    ref=c["ref"],
++                    occurred_at=c["paid_at"],
++                    period=local_period(c["paid_at"]),
++                )
++                for c in kept_payouts
++            ]
++        )
++
++        ImportIssue.objects.bulk_create(collector.issues)
++
++    # ---------------- 报告 ----------------
++    balances = {code: 0 for code in fund_map}
++    for c in kept_donation_list:
++        balances[c["fund_code"]] += c["amount_cents"]
++    for c in kept_payouts:
++        balances[grant_map[c["grant_code"]].fund.code] -= c["amount_cents"]
+ 
+     return {
+         "legacy_counts": {
+@@ -109,8 +309,18 @@ def run(legacy_path):
+             "grants": len(grant_rows),
+             "payouts": len(payout_rows),
+         },
+-        "imported": {"funds": len(fund_map), "grants": 0, "donations": donation_count, "disbursements": 0},
+-        "quarantined": {"funds": 0, "grants": 0, "donations": 0, "payouts": 0},
+-        "reasons": {},
++        "imported": {
++            "funds": len(fund_map),
++            "grants": len(grant_map),
++            "donations": len(kept_donation_list),
++            "disbursements": len(kept_payouts),
++        },
++        "quarantined": {
++            "funds": collector.quarantined("legacy_funds"),
++            "grants": collector.quarantined("legacy_grants"),
++            "donations": collector.quarantined("legacy_donations"),
++            "payouts": collector.quarantined("legacy_payouts"),
++        },
++        "reasons": dict(sorted(collector.reasons.items())),
+         "balances": {code: balances[code] for code in sorted(balances)},
+     }
+diff --git a/ledger/services.py b/ledger/services.py
+index 5213aac..4bf9095 100644
+--- a/ledger/services.py
++++ b/ledger/services.py
+@@ -1,100 +1,159 @@
+-"""grantbook 旧版业务辅助（initial workspace / main：半成品重构）。
+-
+-基线的六个缺陷（编号与 TASK.md §10 对应）：
+-- D1 金额与时间校验宽松（字符串/小数/bool 当金额，无时区时间当 UTC）；
+-- D3 退款不校验上限；
+-- D4 拨款不校验剩余额度；
+-- D6 基金/捐赠列表逐行查库（N+1）；
+-- D8 基金余额只算 捐赠 − 支出，漏减退款；
+-（D2 幂等冲突、D5 关账拦截、D7 迁移清洗 在 views.py / importer.py 里。）
++"""grantbook 业务服务层（alt-ref：与 solution-ref 机制不同的第二正确实现）。
++
++差异点：
++- 并发互斥用 PostgreSQL 事务级咨询锁 pg_advisory_xact_lock（按幂等键 / 基金 / 拨款项目 / 会计期间），
++  不做 select_for_update 行锁；
++- 余额、累计与关账快照用 Django ORM 聚合 + Python 汇总，不写裸 SQL；
++- 幂等检查在咨询锁内完成，唯一约束只作最后兜底。
++
++外部契约（状态码、响应体、错误文案、顺序）与 solution-ref 完全一致。
+ """
+ import re
+-from datetime import datetime, timezone
++from datetime import timezone
+ 
+-from django.db.models import Sum
++from django.db import IntegrityError, connection, transaction
++from django.db.models import Count, Sum
+ 
+ from .errors import ApiError
+-from .models import Disbursement, Donation, Fund, Refund
++from .models import (
++    Disbursement,
++    Donation,
++    Fund,
++    Grant,
++    LedgerEntry,
++    PeriodClose,
++    Refund,
++)
+ from .util import iso_z, local_period, parse_iso_tz
+ 
+ UTC = timezone.utc
++_PERIOD_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+ 
+ 
+-def ref_of(body, name="external_ref"):
++# --------------------------------------------------------------------------- #
++# 校验（与 TASK.md §6 文案逐字一致）
++# --------------------------------------------------------------------------- #
++def _field(body, name):
+     if name not in body:
+         raise ApiError(422, "字段 %s 必填" % name)
+-    value = body[name]
++    return body[name]
++
++
++def _check_ref(body, name):
++    value = _field(body, name)
+     if not isinstance(value, str) or not value.strip() or len(value) > 64:
+         raise ApiError(422, "%s 必须为非空字符串，最长 64 个字符" % name)
+     return value
+ 
+ 
+-def text_of(body, name, maxlen):
+-    if name not in body:
+-        raise ApiError(422, "字段 %s 必填" % name)
+-    value = body[name]
++def _check_text(body, name, maxlen):
++    value = _field(body, name)
+     if not isinstance(value, str) or not value.strip() or len(value) > maxlen:
+         raise ApiError(422, "%s 必须为非空字符串，最长 %d 个字符" % (name, maxlen))
+     return value
+ 
+ 
+-def amount_of(body, name="amount_cents"):
+-    # D1：宽松转换——"100"、100.5、true 都会被当成整数
+-    if name not in body:
+-        raise ApiError(422, "字段 %s 必填" % name)
+-    value = body[name]
+-    if isinstance(value, bool):
+-        value = 1 if value else 0
+-    try:
+-        value = int(float(value))
+-    except (TypeError, ValueError):
+-        raise ApiError(422, "%s 必须为正整数" % name)
+-    if value <= 0:
++def _check_amount(body, name="amount_cents"):
++    value = _field(body, name)
++    if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
+         raise ApiError(422, "%s 必须为正整数" % name)
+     return value
+ 
+ 
+-def time_of(body, name):
+-    # D1：不带时区的 ISO 时间按 UTC 直接收下
+-    if name not in body:
+-        raise ApiError(422, "字段 %s 必填" % name)
+-    value = body[name]
+-    if not isinstance(value, str) or not value.strip():
+-        raise ApiError(422, "%s 必须是包含时区的 ISO8601 时间" % name)
+-    parsed = parse_iso_tz(value)
++def _check_time(body, name):
++    value = _field(body, name)
++    parsed = parse_iso_tz(value) if isinstance(value, str) else None
+     if parsed is None:
+-        try:
+-            naive = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+-        except ValueError:
+-            raise ApiError(422, "%s 必须是包含时区的 ISO8601 时间" % name)
+-        if naive.tzinfo is None:
+-            parsed = naive.replace(tzinfo=UTC)
+-        else:
+-            parsed = naive.astimezone(UTC)
++        raise ApiError(422, "%s 必须是包含时区的 ISO8601 时间" % name)
+     return parsed
+ 
+ 
+-def fund_payload(fund):
+-    """D6/D8：每个基金 4 条 SQL；余额 = 捐赠 − 支出（漏减退款）。"""
+-    donation = Donation.objects.filter(fund=fund).aggregate(t=Sum("amount_cents"))["t"] or 0
+-    count = Donation.objects.filter(fund=fund).count()
+-    refund = Refund.objects.filter(donation__fund=fund).aggregate(t=Sum("amount_cents"))["t"] or 0
+-    disbursement = Disbursement.objects.filter(grant__fund=fund).aggregate(t=Sum("amount_cents"))["t"] or 0
++def _same_instant(stored, incoming):
++    return stored.astimezone(UTC) == incoming.astimezone(UTC)
++
++
++def _advisory_lock(key):
++    """事务级咨询锁：同 key 的并发事务在此排队，提交/回滚自动释放。"""
++    with connection.cursor() as cur:
++        cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", [key])
++
++
++def _period_closed(period):
++    return PeriodClose.objects.filter(period=period).exists()
++
++
++def _int_or_zero(value):
++    return int(value) if value is not None else 0
++
++
++# --------------------------------------------------------------------------- #
++# 查询：基金
++# --------------------------------------------------------------------------- #
++def _ledger_aggregate(fund_ids=None):
++    qs = LedgerEntry.objects.all()
++    if fund_ids is not None:
++        qs = qs.filter(fund_id__in=list(fund_ids))
++    rows = qs.values("fund_id", "kind").annotate(t=Sum("amount_cents"))
++    agg = {}
++    for row in rows:
++        agg.setdefault(row["fund_id"], {})[row["kind"]] = _int_or_zero(row["t"])
++    return agg
++
++
++def _donation_counts(fund_ids):
++    counts = {}
++    if not fund_ids:
++        return counts
++    rows = (
++        Donation.objects.filter(fund_id__in=list(fund_ids))
++        .values("fund_id")
++        .annotate(c=Count("id"))
++    )
++    for row in rows:
++        counts[row["fund_id"]] = row["c"]
++    return counts
++
++
++def _fund_payload(fund, agg, counts):
++    totals = agg.get(fund.id, {})
++    donation = totals.get("donation", 0)
++    refund = -totals.get("refund", 0)
++    disbursement = -totals.get("disbursement", 0)
+     return {
+         "code": fund.code,
+         "name": fund.name,
+         "kind": fund.kind,
+         "active": fund.active,
+-        "balance_cents": donation - disbursement,
++        "balance_cents": donation - refund - disbursement,
+         "donation_cents": donation,
+         "refund_cents": refund,
+         "disbursement_cents": disbursement,
+-        "donation_count": count,
++        "donation_count": counts.get(fund.id, 0),
+     }
+ 
+ 
+-def donation_payload(donation, replayed):
+-    refunded = Refund.objects.filter(donation=donation).aggregate(t=Sum("amount_cents"))["t"] or 0
++def list_funds(active=None):
++    qs = Fund.objects.all().order_by("code")
++    if active is not None:
++        qs = qs.filter(active=active)
++    funds = list(qs)
++    ids = [f.id for f in funds]
++    agg = _ledger_aggregate(ids)
++    counts = _donation_counts(ids)
++    return [_fund_payload(f, agg, counts) for f in funds]
++
++
++def get_fund(code):
++    fund = Fund.objects.filter(code=code).first()
++    if fund is None:
++        raise ApiError(404, "基金不存在")
++    return _fund_payload(fund, _ledger_aggregate([fund.id]), _donation_counts([fund.id]))
++
++
++# --------------------------------------------------------------------------- #
++# 查询：捐赠
++# --------------------------------------------------------------------------- #
++def _donation_payload(donation, replayed, refunded):
+     return {
+         "id": donation.id,
+         "external_ref": donation.external_ref,
+@@ -108,9 +167,109 @@ def donation_payload(donation, replayed):
+     }
+ 
+ 
+-def refund_payload(refund, replayed):
+-    total = Refund.objects.filter(donation_id=refund.donation_id).aggregate(t=Sum("amount_cents"))["t"] or 0
+-    donation = refund.donation
++def _refunded_total(donation_id):
++    return _int_or_zero(
++        Refund.objects.filter(donation_id=donation_id).aggregate(t=Sum("amount_cents"))["t"]
++    )
++
++
++def _donation_replay(existing, fund_code, donor_name, amount_cents, received_at):
++    same = (
++        existing.fund.code == fund_code
++        and existing.donor_name == donor_name
++        and existing.amount_cents == amount_cents
++        and _same_instant(existing.received_at, received_at)
++    )
++    if not same:
++        raise ApiError(409, "幂等键已被不同请求使用")
++    return _donation_payload(existing, True, _refunded_total(existing.id)), 200
++
++
++def create_donation(body):
++    ref = _check_ref(body, "external_ref")
++    fund_code = _field(body, "fund_code")
++    if not isinstance(fund_code, str) or not fund_code.strip():
++        raise ApiError(422, "fund_code 必须为非空字符串")
++    donor_name = _check_text(body, "donor_name", 100)
++    amount_cents = _check_amount(body)
++    received_at = _check_time(body, "received_at")
++    period = local_period(received_at)
++
++    with transaction.atomic():
++        _advisory_lock("don:" + ref)
++        existing = Donation.objects.select_related("fund").filter(external_ref=ref).first()
++        if existing is not None:
++            return _donation_replay(existing, fund_code, donor_name, amount_cents, received_at)
++        fund = Fund.objects.filter(code=fund_code).first()
++        if fund is None:
++            raise ApiError(422, "基金不存在")
++        if not fund.active:
++            raise ApiError(422, "基金已停用")
++        _advisory_lock("period:" + period)
++        if _period_closed(period):
++            raise ApiError(422, "会计期间已关账")
++        try:
++            with transaction.atomic():
++                donation = Donation.objects.create(
++                    external_ref=ref,
++                    fund=fund,
++                    donor_name=donor_name,
++                    amount_cents=amount_cents,
++                    received_at=received_at,
++                )
++        except IntegrityError:
++            existing = Donation.objects.select_related("fund").filter(external_ref=ref).first()
++            if existing is None:
++                raise
++            return _donation_replay(existing, fund_code, donor_name, amount_cents, received_at)
++        LedgerEntry.objects.create(
++            fund=fund,
++            kind="donation",
++            amount_cents=amount_cents,
++            ref=ref,
++            occurred_at=received_at,
++            period=period,
++        )
++    return _donation_payload(donation, False, 0), 201
++
++
++def list_donations(fund_code, page, page_size):
++    qs = Donation.objects.select_related("fund").all()
++    if fund_code is not None:
++        qs = qs.filter(fund__code=fund_code)
++    total = qs.count()
++    items = list(qs.order_by("-received_at", "-id")[(page - 1) * page_size : page * page_size])
++    ids = [d.id for d in items]
++    refunds = {}
++    if ids:
++        rows = (
++            Refund.objects.filter(donation_id__in=ids)
++            .values("donation_id")
++            .annotate(t=Sum("amount_cents"))
++        )
++        refunds = {row["donation_id"]: _int_or_zero(row["t"]) for row in rows}
++    payload = []
++    for d in items:
++        refunded = refunds.get(d.id, 0)
++        payload.append(
++            {
++                "id": d.id,
++                "external_ref": d.external_ref,
++                "fund_code": d.fund.code,
++                "donor_name": d.donor_name,
++                "amount_cents": d.amount_cents,
++                "received_at": iso_z(d.received_at),
++                "refunded_cents": refunded,
++                "net_cents": d.amount_cents - refunded,
++            }
++        )
++    return {"items": payload, "total": total, "page": page, "page_size": page_size}
++
++
++# --------------------------------------------------------------------------- #
++# 退款
++# --------------------------------------------------------------------------- #
++def _refund_payload(refund, replayed, total_refunded, donation_amount):
+     return {
+         "id": refund.id,
+         "external_ref": refund.external_ref,
+@@ -118,20 +277,198 @@ def refund_payload(refund, replayed):
+         "amount_cents": refund.amount_cents,
+         "refunded_at": iso_z(refund.refunded_at),
+         "replayed": replayed,
+-        "refunded_total_cents": total,
+-        "net_cents": donation.amount_cents - total,
++        "refunded_total_cents": total_refunded,
++        "net_cents": donation_amount - total_refunded,
+     }
+ 
+ 
+-def disbursement_payload(disbursement, replayed):
+-    grant = disbursement.grant
+-    spent = Disbursement.objects.filter(grant=grant).aggregate(t=Sum("amount_cents"))["t"] or 0
++def create_refund(donation_id, body):
++    ref = _check_ref(body, "external_ref")
++    amount_cents = _check_amount(body)
++    refunded_at = _check_time(body, "refunded_at")
++    period = local_period(refunded_at)
++
++    with transaction.atomic():
++        _advisory_lock("refund:" + ref)
++        donation = Donation.objects.select_related("fund").filter(id=donation_id).first()
++        if donation is None:
++            raise ApiError(404, "捐赠不存在")
++        existing = Refund.objects.filter(external_ref=ref).first()
++        if existing is not None:
++            same = (
++                existing.donation_id == donation.id
++                and existing.amount_cents == amount_cents
++                and _same_instant(existing.refunded_at, refunded_at)
++            )
++            if not same:
++                raise ApiError(409, "幂等键已被不同请求使用")
++            total = _refunded_total(donation.id)
++            return _refund_payload(existing, True, total, donation.amount_cents), 200
++        # 同一基金下的退款串行化（不同 reference 也不得合计超退）
++        _advisory_lock("fund:" + donation.fund.code)
++        _advisory_lock("period:" + period)
++        if _period_closed(period):
++            raise ApiError(422, "会计期间已关账")
++        total_before = _refunded_total(donation.id)
++        if total_before + amount_cents > donation.amount_cents:
++            raise ApiError(422, "退款金额超过可退余额")
++        refund = Refund.objects.create(
++            external_ref=ref,
++            donation=donation,
++            amount_cents=amount_cents,
++            refunded_at=refunded_at,
++        )
++        LedgerEntry.objects.create(
++            fund_id=donation.fund_id,
++            kind="refund",
++            amount_cents=-amount_cents,
++            ref=ref,
++            occurred_at=refunded_at,
++            period=period,
++        )
++    return _refund_payload(refund, False, total_before + amount_cents, donation.amount_cents), 201
++
++
++# --------------------------------------------------------------------------- #
++# 拨款
++# --------------------------------------------------------------------------- #
++def _grant_spent(grant_id):
++    return _int_or_zero(
++        Disbursement.objects.filter(grant_id=grant_id).aggregate(t=Sum("amount_cents"))["t"]
++    )
++
++
++def _disbursement_payload(disbursement, grant_code, replayed, remaining):
+     return {
+         "id": disbursement.id,
+         "external_ref": disbursement.external_ref,
+-        "grant_code": grant.code,
++        "grant_code": grant_code,
+         "amount_cents": disbursement.amount_cents,
+         "paid_at": iso_z(disbursement.paid_at),
+         "replayed": replayed,
+-        "remaining_cents": grant.awarded_cents - spent,
++        "remaining_cents": remaining,
+     }
++
++
++def create_disbursement(grant_code, body):
++    ref = _check_ref(body, "external_ref")
++    amount_cents = _check_amount(body)
++    paid_at = _check_time(body, "paid_at")
++    period = local_period(paid_at)
++
++    with transaction.atomic():
++        _advisory_lock("disb:" + ref)
++        grant = Grant.objects.filter(code=grant_code).first()
++        if grant is None:
++            raise ApiError(404, "拨款项目不存在")
++        existing = Disbursement.objects.filter(external_ref=ref).first()
++        if existing is not None:
++            same = (
++                existing.grant_id == grant.id
++                and existing.amount_cents == amount_cents
++                and _same_instant(existing.paid_at, paid_at)
++            )
++            if not same:
++                raise ApiError(409, "幂等键已被不同请求使用")
++            return _disbursement_payload(
++                existing, grant.code, True, grant.awarded_cents - _grant_spent(grant.id)
++            ), 200
++        # 同一拨款项目的支出串行化（不同 reference 也不得合计超授予额）
++        _advisory_lock("grant:" + grant.code)
++        _advisory_lock("period:" + period)
++        if _period_closed(period):
++            raise ApiError(422, "会计期间已关账")
++        if grant.status != "active":
++            raise ApiError(422, "拨款已结项")
++        remaining_before = grant.awarded_cents - _grant_spent(grant.id)
++        if amount_cents > remaining_before:
++            raise ApiError(422, "拨款金额超过可用额度")
++        disbursement = Disbursement.objects.create(
++            external_ref=ref,
++            grant=grant,
++            amount_cents=amount_cents,
++            paid_at=paid_at,
++        )
++        LedgerEntry.objects.create(
++            fund_id=grant.fund_id,
++            kind="disbursement",
++            amount_cents=-amount_cents,
++            ref=ref,
++            occurred_at=paid_at,
++            period=period,
++        )
++    return _disbursement_payload(disbursement, grant.code, False, remaining_before - amount_cents), 201
++
++
++# --------------------------------------------------------------------------- #
++# 关账
++# --------------------------------------------------------------------------- #
++def _snapshot(fund_code, closing, donation, refund, disbursement):
++    return {
++        "fund_code": fund_code,
++        "closing_balance_cents": closing,
++        "donation_cents": donation,
++        "refund_cents": refund,
++        "disbursement_cents": disbursement,
++    }
++
++
++def close_period(period):
++    if not isinstance(period, str) or not _PERIOD_RE.match(period):
++        raise ApiError(422, "period 格式必须为 YYYY-MM")
++
++    with transaction.atomic():
++        _advisory_lock("period:" + period)
++        existing = list(PeriodClose.objects.select_related("fund").filter(period=period))
++        if existing:
++            existing.sort(key=lambda pc: pc.fund.code)
++            return {
++                "period": period,
++                "replayed": True,
++                "snapshots": [
++                    _snapshot(
++                        pc.fund.code,
++                        pc.closing_balance_cents,
++                        pc.donation_cents,
++                        pc.refund_cents,
++                        pc.disbursement_cents,
++                    )
++                    for pc in existing
++                ],
++            }, 200
++
++        funds = list(Fund.objects.all().order_by("code"))
++        closing = {
++            row["fund_id"]: _int_or_zero(row["t"])
++            for row in LedgerEntry.objects.filter(period__lte=period)
++            .values("fund_id")
++            .annotate(t=Sum("amount_cents"))
++        }
++        per_kind = {}
++        for row in (
++            LedgerEntry.objects.filter(period=period)
++            .values("fund_id", "kind")
++            .annotate(t=Sum("amount_cents"))
++        ):
++            per_kind[(row["fund_id"], row["kind"])] = _int_or_zero(row["t"])
++
++        to_create = []
++        snapshots = []
++        for fund in funds:
++            donation = per_kind.get((fund.id, "donation"), 0)
++            refund = -per_kind.get((fund.id, "refund"), 0)
++            disbursement = -per_kind.get((fund.id, "disbursement"), 0)
++            closing_balance = closing.get(fund.id, 0)
++            to_create.append(
++                PeriodClose(
++                    period=period,
++                    fund=fund,
++                    closing_balance_cents=closing_balance,
++                    donation_cents=donation,
++                    refund_cents=refund,
++                    disbursement_cents=disbursement,
++                )
++            )
++            snapshots.append(_snapshot(fund.code, closing_balance, donation, refund, disbursement))
++        PeriodClose.objects.bulk_create(to_create)
++    return {"period": period, "replayed": False, "snapshots": snapshots}, 201
+diff --git a/ledger/views.py b/ledger/views.py
+index a5ceb51..4164d1f 100644
+--- a/ledger/views.py
++++ b/ledger/views.py
+@@ -1,10 +1,6 @@
+-"""grantbook 接口层（initial workspace / main：半成品重构的胖视图）。
++"""grantbook 接口层（solution-ref）：薄视图，业务规则在 services。
+ 
+-这里的实现能跑、接口形状大体在，但带着 TASK.md §10 列出的缺陷：
+-- D2 幂等只做「存在即返回」，同引用不同载荷不回 409；
+-- D5 关账只写快照、不拦截已关账期间的三类写入，且快照口径是全部历史；
+-- D6 列表 N+1；
+-其余 D1/D3/D4/D8 在 services.py，D7 在 importer.py。
++统一错误体 {"detail": "<中文说明>"}；成功体为 JSON（CSV 除外）。
+ """
+ import csv
+ import io
+@@ -12,17 +8,14 @@ import json
+ import re
+ from datetime import date, datetime, time, timedelta, timezone
+ 
+-from django.db import connection, transaction
+-from django.db.models import Sum
++from django.db import connection
+ from django.http import HttpResponse, JsonResponse
+ 
+ from . import services
+ from .errors import ApiError
+-from .models import Disbursement, Donation, Fund, Grant, LedgerEntry, PeriodClose, Refund
+-from .util import CST, iso_z, local_period
++from .util import CST, iso_z
+ 
+ _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+-_PERIOD_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+ _KIND_LABELS = {"donation": "捐赠", "refund": "退款", "disbursement": "拨款"}
+ 
+ 
+@@ -42,6 +35,7 @@ def _api(view):
+             return JsonResponse({"detail": exc.detail}, status=exc.status)
+ 
+     wrapper.__name__ = view.__name__
++    wrapper.__doc__ = view.__doc__
+     return wrapper
+ 
+ 
+@@ -95,10 +89,7 @@ def funds_list(request):
+             active = False
+         else:
+             raise ApiError(422, "active 必须是 true 或 false")
+-    qs = Fund.objects.all().order_by("code")
+-    if active is not None:
+-        qs = qs.filter(active=active)
+-    items = [services.fund_payload(f) for f in qs]  # D6：逐基金查库
++    items = services.list_funds(active)
+     return JsonResponse({"items": items, "total": len(items)})
+ 
+ 
+@@ -106,76 +97,24 @@ def funds_list(request):
+ def fund_detail(request, fund_code):
+     if request.method != "GET":
+         return _method_not_allowed()
+-    fund = Fund.objects.filter(code=fund_code).first()
+-    if fund is None:
+-        raise ApiError(404, "基金不存在")
+-    return JsonResponse(services.fund_payload(fund))
++    return JsonResponse(services.get_fund(fund_code))
+ 
+ 
+ @_api
+ def donations_collection(request):
+     if request.method == "GET":
+         page = _int_param(request, "page", 1, 1, None, "page 必须为正整数")
+-        page_size = _int_param(request, "page_size", 20, 1, 100, "page_size 必须在 1 到 100 之间")
++        page_size = _int_param(
++            request, "page_size", 20, 1, 100, "page_size 必须在 1 到 100 之间"
++        )
+         fund_code = request.GET.get("fund_code")
+         if fund_code == "":
+             fund_code = None
+-        qs = Donation.objects.select_related("fund").all()
+-        if fund_code is not None:
+-            qs = qs.filter(fund__code=fund_code)
+-        total = qs.count()
+-        rows = list(qs.order_by("-received_at", "-id")[(page - 1) * page_size : page * page_size])
+-        items = []
+-        for d in rows:
+-            refunded = Refund.objects.filter(donation_id=d.id).aggregate(t=Sum("amount_cents"))["t"] or 0  # D6
+-            items.append(
+-                {
+-                    "id": d.id,
+-                    "external_ref": d.external_ref,
+-                    "fund_code": d.fund.code,
+-                    "donor_name": d.donor_name,
+-                    "amount_cents": d.amount_cents,
+-                    "received_at": iso_z(d.received_at),
+-                    "refunded_cents": refunded,
+-                    "net_cents": d.amount_cents - refunded,
+-                }
+-            )
+-        return JsonResponse({"items": items, "total": total, "page": page, "page_size": page_size})
++        return JsonResponse(services.list_donations(fund_code, page, page_size))
+     if request.method == "POST":
+         body = _json_object(request)
+-        ref = services.ref_of(body, "external_ref")
+-        fund_code = body.get("fund_code")
+-        if not isinstance(fund_code, str) or not fund_code.strip():
+-            raise ApiError(422, "fund_code 必须为非空字符串")
+-        donor = services.text_of(body, "donor_name", 100)
+-        amount = services.amount_of(body)
+-        received_at = services.time_of(body, "received_at")
+-        with transaction.atomic():
+-            existing = Donation.objects.select_related("fund").filter(external_ref=ref).first()
+-            if existing is not None:
+-                # D2：不比较载荷，一律当重放
+-                return JsonResponse(services.donation_payload(existing, True), status=200)
+-            fund = Fund.objects.filter(code=fund_code).first()
+-            if fund is None:
+-                raise ApiError(422, "基金不存在")
+-            if not fund.active:
+-                raise ApiError(422, "基金已停用")
+-            donation = Donation.objects.create(
+-                external_ref=ref,
+-                fund=fund,
+-                donor_name=donor,
+-                amount_cents=amount,
+-                received_at=received_at,
+-            )
+-            LedgerEntry.objects.create(
+-                fund=fund,
+-                kind="donation",
+-                amount_cents=amount,
+-                ref=ref,
+-                occurred_at=received_at,
+-                period=local_period(received_at),
+-            )
+-        return JsonResponse(services.donation_payload(donation, False), status=201)
++        payload, status = services.create_donation(body)
++        return JsonResponse(payload, status=status)
+     return _method_not_allowed()
+ 
+ 
+@@ -184,33 +123,8 @@ def donation_refund(request, donation_id):
+     if request.method != "POST":
+         return _method_not_allowed()
+     body = _json_object(request)
+-    ref = services.ref_of(body, "external_ref")
+-    amount = services.amount_of(body)
+-    refunded_at = services.time_of(body, "refunded_at")
+-    with transaction.atomic():
+-        donation = Donation.objects.select_related("fund").filter(id=donation_id).first()
+-        if donation is None:
+-            raise ApiError(404, "捐赠不存在")
+-        existing = Refund.objects.select_related("donation").filter(external_ref=ref).first()
+-        if existing is not None:
+-            # D2：同引用不比较载荷
+-            return JsonResponse(services.refund_payload(existing, True), status=200)
+-        # D3：不校验「累计退款 ≤ 捐赠金额」
+-        refund = Refund.objects.create(
+-            external_ref=ref,
+-            donation=donation,
+-            amount_cents=amount,
+-            refunded_at=refunded_at,
+-        )
+-        LedgerEntry.objects.create(
+-            fund_id=donation.fund_id,
+-            kind="refund",
+-            amount_cents=-amount,
+-            ref=ref,
+-            occurred_at=refunded_at,
+-            period=local_period(refunded_at),
+-        )
+-    return JsonResponse(services.refund_payload(refund, False), status=201)
++    payload, status = services.create_refund(donation_id, body)
++    return JsonResponse(payload, status=status)
+ 
+ 
+ @_api
+@@ -218,82 +132,16 @@ def grant_disbursements(request, grant_code):
+     if request.method != "POST":
+         return _method_not_allowed()
+     body = _json_object(request)
+-    ref = services.ref_of(body, "external_ref")
+-    amount = services.amount_of(body)
+-    paid_at = services.time_of(body, "paid_at")
+-    with transaction.atomic():
+-        grant = Grant.objects.select_related("fund").filter(code=grant_code).first()
+-        if grant is None:
+-            raise ApiError(404, "拨款项目不存在")
+-        existing = Disbursement.objects.select_related("grant").filter(external_ref=ref).first()
+-        if existing is not None:
+-            # D2：同引用不比较载荷
+-            return JsonResponse(services.disbursement_payload(existing, True), status=200)
+-        if grant.status != "active":
+-            raise ApiError(422, "拨款已结项")
+-        # D4：不校验剩余额度（单笔与累计都不看）
+-        disbursement = Disbursement.objects.create(
+-            external_ref=ref,
+-            grant=grant,
+-            amount_cents=amount,
+-            paid_at=paid_at,
+-        )
+-        LedgerEntry.objects.create(
+-            fund_id=grant.fund_id,
+-            kind="disbursement",
+-            amount_cents=-amount,
+-            ref=ref,
+-            occurred_at=paid_at,
+-            period=local_period(paid_at),
+-        )
+-    return JsonResponse(services.disbursement_payload(disbursement, False), status=201)
++    payload, status = services.create_disbursement(grant_code, body)
++    return JsonResponse(payload, status=status)
+ 
+ 
+ @_api
+ def period_close(request, period):
+     if request.method != "POST":
+         return _method_not_allowed()
+-    if not isinstance(period, str) or not _PERIOD_RE.match(period):
+-        raise ApiError(422, "period 格式必须为 YYYY-MM")
+-    with transaction.atomic():
+-        existing = list(PeriodClose.objects.select_related("fund").filter(period=period))
+-        if existing:
+-            existing.sort(key=lambda pc: pc.fund.code)
+-            snaps = [
+-                {
+-                    "fund_code": pc.fund.code,
+-                    "closing_balance_cents": pc.closing_balance_cents,
+-                    "donation_cents": pc.donation_cents,
+-                    "refund_cents": pc.refund_cents,
+-                    "disbursement_cents": pc.disbursement_cents,
+-                }
+-                for pc in existing
+-            ]
+-            return JsonResponse({"period": period, "replayed": True, "snapshots": snaps}, status=200)
+-        funds = list(Fund.objects.all().order_by("code"))
+-        snaps = []
+-        for fund in funds:
+-            payload = services.fund_payload(fund)  # D8 口径 + D6 逐基金查库
+-            payload_closing = payload["donation_cents"] - payload["disbursement_cents"]
+-            # D5：期间发生额取全部历史，不按期间过滤；也不写入关账拦截
+-            PeriodClose.objects.create(
+-                period=period,
+-                fund=fund,
+-                closing_balance_cents=payload_closing,
+-                donation_cents=payload["donation_cents"],
+-                refund_cents=payload["refund_cents"],
+-                disbursement_cents=payload["disbursement_cents"],
+-            )
+-            snaps.append(
+-                {
+-                    "fund_code": fund.code,
+-                    "closing_balance_cents": payload_closing,
+-                    "donation_cents": payload["donation_cents"],
+-                    "refund_cents": payload["refund_cents"],
+-                    "disbursement_cents": payload["disbursement_cents"],
+-                }
+-            )
+-    return JsonResponse({"period": period, "replayed": False, "snapshots": snaps}, status=201)
++    payload, status = services.close_period(period)
++    return JsonResponse(payload, status=status)
+ 
+ 
+ def _date_param(request, name):
+@@ -317,6 +165,7 @@ def ledger_csv(request):
+         fund_code = None
+     from_date = _date_param(request, "from")
+     to_date = _date_param(request, "to")
++
+     where = []
+     params = []
+     if fund_code is not None:
+@@ -337,6 +186,7 @@ def ledger_csv(request):
+     if where:
+         sql += " WHERE " + " AND ".join(where)
+     sql += " ORDER BY e.occurred_at ASC, e.id ASC"
++
+     buffer = io.StringIO()
+     writer = csv.writer(buffer, lineterminator="\n")
+     writer.writerow(["基金编码", "发生日期", "类型", "金额(分)", "外部编号"])

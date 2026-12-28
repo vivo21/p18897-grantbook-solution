@@ -1,0 +1,247 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-grantbook-migration\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\deliverables\p18897-grantbook-migration
+collecting ... collected 28 items
+
+verifier/test_01_migration.py::test_m1_funds_imported_and_deduped PASSED [  3%]
+verifier/test_01_migration.py::test_m2_donations_amount_timezone_and_period PASSED [  7%]
+verifier/test_01_migration.py::test_m3_duplicates_voids_and_quarantine PASSED [ 10%]
+verifier/test_01_migration.py::test_m4_grants_and_payouts_rules PASSED   [ 14%]
+verifier/test_01_migration.py::test_m5_report_literals_and_conservation PASSED [ 17%]
+verifier/test_01_migration.py::test_m6_rerun_is_idempotent PASSED        [ 21%]
+verifier/test_02_contract.py::test_c1_fund_contract_and_errors PASSED    [ 25%]
+verifier/test_02_contract.py::test_c2_donation_create_replay_and_conflict PASSED [ 28%]
+verifier/test_02_contract.py::test_c3_donation_field_validation PASSED   [ 32%]
+verifier/test_02_contract.py::test_c4_unknown_or_inactive_fund_rejected PASSED [ 35%]
+verifier/test_02_contract.py::test_c5_refund_lifecycle_and_caps FAILED   [ 39%]
+verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay PASSED [ 42%]
+verifier/test_02_contract.py::test_c7_list_pagination_and_csv FAILED     [ 46%]
+verifier/test_03_business.py::test_b1_ledger_conservation_and_fund_totals PASSED [ 50%]
+verifier/test_03_business.py::test_b2_refund_cap_across_multiple_partial_refunds FAILED [ 53%]
+verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants PASSED [ 57%]
+verifier/test_03_business.py::test_b4_period_close_snapshot_and_frozen_entries PASSED [ 60%]
+verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums FAILED [ 64%]
+verifier/test_04_concurrency.py::test_r1_concurrent_same_ref_across_two_processes PASSED [ 67%]
+verifier/test_04_concurrency.py::test_r2_concurrent_conflicting_payloads_one_winner PASSED [ 71%]
+verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award PASSED [ 75%]
+verifier/test_04_concurrency.py::test_r4_concurrent_refunds_never_over_refund FAILED [ 78%]
+verifier/test_04_concurrency.py::test_r5_concurrent_period_close_single_frozen_snapshot PASSED [ 82%]
+verifier/test_05_perf.py::test_p1_fund_list_query_budget PASSED          [ 85%]
+verifier/test_05_perf.py::test_p2_donation_page_query_budget_and_refund_totals PASSED [ 89%]
+verifier/test_06_guards.py::test_g1_legacy_fixtures_untouched PASSED     [ 92%]
+verifier/test_06_guards.py::test_g2_real_postgresql_not_a_substitute_engine PASSED [ 96%]
+verifier/test_06_guards.py::test_g3_unique_and_foreign_key_constraints_present PASSED [100%]
+
+================================== FAILURES ===================================
+______________________ test_c5_refund_lifecycle_and_caps ______________________
+
+    def test_c5_refund_lifecycle_and_caps():
+        r = H.post(
+            "/api/donations",
+            {
+                "external_ref": "c5-don",
+                "fund_code": "F-GEN",
+                "donor_name": "退款人",
+                "amount_cents": 10000,
+                "received_at": "2026-05-10T12:00:00+08:00",
+            },
+        )
+        assert r.status == 201, r
+        donation_id = r.json["id"]
+    
+        refund = {
+            "external_ref": "c5-r1",
+            "amount_cents": 3000,
+            "refunded_at": "2026-05-11T10:00:00+08:00",
+        }
+        r = H.post("/api/donations/%d/refund" % donation_id, refund)
+        assert r.status == 201, r
+        assert set(r.json) == H.REFUND_KEYS, r.json
+        assert r.json["donation_id"] == donation_id and r.json["external_ref"] == "c5-r1"
+        assert r.json["amount_cents"] == 3000 and r.json["refunded_at"] == "2026-05-11T02:00:00Z"
+        assert r.json["replayed"] is False
+        assert r.json["refunded_total_cents"] == 3000 and r.json["net_cents"] == 7000
+    
+        r = H.post(
+            "/api/donations/%d/refund" % donation_id,
+            {"external_ref": "c5-r2", "amount_cents": 8000, "refunded_at": "2026-05-11T10:05:00+08:00"},
+        )
+>       assert r.status == 422 and r.json == {"detail": "退款金额超过可退余额"}, r
+E       AssertionError: Resp(status=201, body={"id": 2, "external_ref": "c5-r2", "donation_id": 46, "amount_cents": 8000, "refunded_at": "2026-05-11T02:05:00Z", "replayed": false, "refunded_total_cents": 11000, "net_cents": -1000})
+E       assert (201 == 422)
+E        +  where 201 = Resp(status=201, body={"id": 2, "external_ref": "c5-r2", "donation_id": 46, "amount_cents": 8000, "refunded_at": "2026-05-11T02:05:00Z", "replayed": false, "refunded_total_cents": 11000, "net_cents": -1000}).status
+
+verifier\test_02_contract.py:204: AssertionError
+_______________________ test_c7_list_pagination_and_csv _______________________
+
+    def test_c7_list_pagination_and_csv():
+        for i, (day, amount) in enumerate(((1, 100), (2, 200), (3, 300)), start=1):
+            r = H.post(
+                "/api/donations",
+                {
+                    "external_ref": "c7-%d" % i,
+                    "fund_code": "F-YOUTH",
+                    "donor_name": "列表人",
+                    "amount_cents": amount,
+                    "received_at": "2026-06-0%dT10:00:00+08:00" % day,
+                },
+            )
+            assert r.status == 201, r
+    
+        r = H.get("/api/donations?fund_code=F-YOUTH&page=1&page_size=2")
+        assert r.status == 200, r
+        assert set(r.json) == {"items", "total", "page", "page_size"}
+        assert r.json["total"] == 5 and r.json["page"] == 1 and r.json["page_size"] == 2
+        assert [x["external_ref"] for x in r.json["items"]] == ["c7-3", "c7-2"]
+        for row in r.json["items"]:
+            assert set(row) == H.ROW_KEYS, row
+            assert row["refunded_cents"] == 0 and row["net_cents"] == row["amount_cents"]
+            assert row["received_at"].endswith("Z")
+    
+        r = H.get("/api/donations?fund_code=F-YOUTH&page=3&page_size=2")
+        assert [x["external_ref"] for x in r.json["items"]] == ["D-004"], r.json
+        r = H.get("/api/donations?fund_code=F-YOUTH&page=4&page_size=2")
+        assert r.json["items"] == [] and r.json["total"] == 5
+        r = H.get("/api/donations?fund_code=F-NOPE")
+        assert r.json == {"items": [], "total": 0, "page": 1, "page_size": 20}
+    
+        for query, detail in (
+            ("page=0", "page 必须为正整数"),
+            ("page=abc", "page 必须为正整数"),
+            ("page=-1", "page 必须为正整数"),
+            ("page_size=0", "page_size 必须在 1 到 100 之间"),
+            ("page_size=101", "page_size 必须在 1 到 100 之间"),
+            ("page_size=abc", "page_size 必须在 1 到 100 之间"),
+        ):
+            r = H.get("/api/donations?" + query)
+            assert r.status == 422 and r.json == {"detail": detail}, (query, r)
+    
+        r = H.get("/api/reports/ledger.csv?fund_code=F-YOUTH&from=2026-06-01&to=2026-06-03")
+        assert r.status == 200, r
+        assert r.header("Content-Type").startswith("text/csv"), r.header("Content-Type")
+        rows = list(csv.reader(io.StringIO(r.text)))
+        assert rows == [
+            ["基金编码", "发生日期", "类型", "金额(分)", "外部编号"],
+            ["F-YOUTH", "2026-06-01", "捐赠", "100", "c7-1"],
+            ["F-YOUTH", "2026-06-02", "捐赠", "200", "c7-2"],
+            ["F-YOUTH", "2026-06-03", "捐赠", "300", "c7-3"],
+        ], rows
+    
+        # c5 的捐赠与退款都进 F-GEN 台账，按发生时间升序、类型用中文标签
+        r = H.get("/api/reports/ledger.csv?fund_code=F-GEN&from=2026-05-01&to=2026-05-31")
+        rows = list(csv.reader(io.StringIO(r.text)))[1:]
+>       assert rows == [
+            ["F-GEN", "2026-05-10", "捐赠", "10000", "c5-don"],
+            ["F-GEN", "2026-05-11", "退款", "-3000", "c5-r1"],
+            ["F-GEN", "2026-05-11", "退款", "-7000", "c5-r2"],
+        ], rows
+E       AssertionError: [['F-GEN', '2026-05-10', '捐赠', '10000', 'c5-don'], ['F-GEN', '2026-05-11', '退款', '-3000', 'c5-r1'], ['F-GEN', '2026-05-11', '退款', '-8000', 'c5-r2']]
+E       assert [['F-GEN', '2...00', 'c5-r2']] == [['F-GEN', '2...00', 'c5-r2']]
+E         
+E         At index 2 diff: ['F-GEN', '2026-05-11', '退款', '-8000', 'c5-r2'] != ['F-GEN', '2026-05-11', '退款', '-7000', 'c5-r2']
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               [
+E                   'F-GEN',...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_02_contract.py:377: AssertionError
+_____________ test_b2_refund_cap_across_multiple_partial_refunds ______________
+
+    def test_b2_refund_cap_across_multiple_partial_refunds():
+        d = _donation("b2-don", "F-HOPE", 1000, "2026-07-03T09:00:00" + CST)
+        did = d["id"]
+        r = _refund(did, "b2-r1", 400, "2026-07-04T09:00:00" + CST)
+        assert r.status == 201 and r.json["refunded_total_cents"] == 400 and r.json["net_cents"] == 600, r
+        r = _refund(did, "b2-r2", 400, "2026-07-05T09:00:00" + CST)
+        assert r.status == 201 and r.json["refunded_total_cents"] == 800 and r.json["net_cents"] == 200, r
+        r = _refund(did, "b2-r3", 200, "2026-07-06T09:00:00" + CST)
+        assert r.status == 201 and r.json["refunded_total_cents"] == 1000 and r.json["net_cents"] == 0, r
+        r = _refund(did, "b2-r4", 1, "2026-07-07T09:00:00" + CST)
+>       assert r.status == 422 and r.json == {"detail": "退款金额超过可退余额"}, r
+E       AssertionError: Resp(status=201, body={"id": 7, "external_ref": "b2-r4", "donation_id": 51, "amount_cents": 1, "refunded_at": "2026-07-07T01:00:00Z", "replayed": false, "refunded_total_cents": 1001, "net_cents": -1})
+E       assert (201 == 422)
+E        +  where 201 = Resp(status=201, body={"id": 7, "external_ref": "b2-r4", "donation_id": 51, "amount_cents": 1, "refunded_at": "2026-07-07T01:00:00Z", "replayed": false, "refunded_total_cents": 1001, "net_cents": -1}).status
+
+verifier\test_03_business.py:85: AssertionError
+_____________________ test_b5_csv_ordering_range_and_sums _____________________
+
+    def test_b5_csv_ordering_range_and_sums():
+        r = H.get("/api/reports/ledger.csv?fund_code=F-HOPE&from=2026-07-01&to=2026-07-31")
+        assert r.status == 200, r
+        assert r.text.startswith("基金编码,发生日期,类型,金额(分),外部编号\n"), r.text[:80]
+        rows = list(csv.reader(io.StringIO(r.text)))[1:]
+>       assert rows == [
+            ["F-HOPE", "2026-07-01", "捐赠", "5000", "b1-don"],
+            ["F-HOPE", "2026-07-02", "退款", "-2000", "b1-r1"],
+            ["F-HOPE", "2026-07-03", "捐赠", "1000", "b2-don"],
+            ["F-HOPE", "2026-07-03", "捐赠", "500", "b2-don2"],
+            ["F-HOPE", "2026-07-04", "退款", "-400", "b2-r1"],
+            ["F-HOPE", "2026-07-05", "退款", "-400", "b2-r2"],
+            ["F-HOPE", "2026-07-06", "退款", "-200", "b2-r3"],
+        ], rows
+E       AssertionError: [['F-HOPE', '2026-07-01', '捐赠', '5000', 'b1-don'], ['F-HOPE', '2026-07-02', '退款', '-2000', 'b1-r1'], ['F-HOPE', '2026-07-03', '捐赠', '1000', 'b2-don'], ['F-HOPE', '2026-07-04', '退款', '-400', 'b2-r1'], ['F-HOPE', '2026-07-05', '退款', '-400', 'b2-r2'], ['F-HOPE', '2026-07-06', '退款', '-200', 'b2-r3'], ...]
+E       assert [['F-HOPE', '...'b2-r3'], ...] == [['F-HOPE', '...'b2-r2'], ...]
+E         
+E         At index 3 diff: ['F-HOPE', '2026-07-04', '退款', '-400', 'b2-r1'] != ['F-HOPE', '2026-07-03', '捐赠', '500', 'b2-don2']
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               [
+E                   'F-HOPE',...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_03_business.py:237: AssertionError
+________________ test_r4_concurrent_refunds_never_over_refund _________________
+
+    def test_r4_concurrent_refunds_never_over_refund():
+        r = H.post(
+            "/api/donations",
+            {
+                "external_ref": "r4-don",
+                "fund_code": "F-YOUTH",
+                "donor_name": "退款并发人",
+                "amount_cents": 1000,
+                "received_at": "2026-08-03T09:00:00+08:00",
+            },
+        )
+        assert r.status == 201, r
+        donation_id = r.json["id"]
+        before = H.fund("F-YOUTH").json
+        results, errors = H.concurrent(
+            lambda i: H.post(
+                "/api/donations/%d/refund" % donation_id,
+                {
+                    "external_ref": "r4-r%d" % i,
+                    "amount_cents": 200,
+                    "refunded_at": "2026-08-03T10:00:00+08:00",
+                },
+            ),
+            10,
+        )
+        assert not errors, errors
+        statuses = Counter(r.status for r in results)
+>       assert statuses == Counter({201: 5, 422: 5}), statuses
+E       AssertionError: Counter({201: 10})
+E       assert Counter({201: 10}) == Counter({201: 5, 422: 5})
+E         
+E         Differing items:
+E         {201: 10} != {201: 5}
+E         Right contains 1 more item:
+E         {422: 5}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_04_concurrency.py:124: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_02_contract.py::test_c5_refund_lifecycle_and_caps - Asse...
+FAILED verifier/test_02_contract.py::test_c7_list_pagination_and_csv - Assert...
+FAILED verifier/test_03_business.py::test_b2_refund_cap_across_multiple_partial_refunds
+FAILED verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums - As...
+FAILED verifier/test_04_concurrency.py::test_r4_concurrent_refunds_never_over_refund
+=================== 5 failed, 23 passed in 65.45s (0:01:05) ===================
