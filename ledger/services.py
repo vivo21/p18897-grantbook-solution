@@ -373,11 +373,7 @@ def create_disbursement(grant_code, body):
         grant = Grant.objects.filter(code=grant_code).first()
         if grant is None:
             raise ApiError(404, "拨款项目不存在")
-        Fund.objects.select_for_update().filter(id=grant.fund_id).first()
-        grant = Grant.objects.select_for_update().filter(code=grant_code).first()
-        if grant is None:
-            raise ApiError(404, "拨款项目不存在")
-
+        # evade-4（规避样本）：支出读余额与插入之间不加任何锁（并发下会超授予额）
         existing = Disbursement.objects.filter(external_ref=ref).first()
         if existing is not None:
             same = (
