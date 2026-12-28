@@ -384,7 +384,7 @@ HTTP 与 psycopg 直查 PostgreSQL。按顺序运行（`m` 组在最前，其在
   2. 环境可独立启动、稳定复现（`verifier/harness.py` 一键重建库 + 迁移 + 起服；3.13 可离线安装）；
   3. verifier 独立设计，覆盖功能与回归，含正确性、并发、查询预算与合法极值；
   4. 不完整实现与规避样本不通过、两套机制不同的正确实现均 31/31；
-  5. 来源与授权说明见 `SOURCES.md`，许可全文见 `LICENSE`。
+  5. 来源与授权说明见本文 §11，许可全文见 `LICENSE`（`vendor/wheels/README.md` 列出各依赖许可）。
 
 ## 9. 初始 workspace 的已知缺陷（`main`/`solver` 基线，D1–D8）
 
