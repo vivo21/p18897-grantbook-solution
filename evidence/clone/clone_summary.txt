@@ -1,0 +1,8 @@
+﻿grantbook fresh-clone check (source main commit ccbd8f5a2c42ab6071a1d2c524da1c4b83e2a364)
+clone: git clone <local repo> D:\ClawHunt\var\p18897-clone-check (empty directory, no .venv, no legacy.sqlite3)
+runner: repository venv Python 3.13.14 (Django 5.1.15 / psycopg 3.3.11 / pytest 9.2.0)
+baseline main: 24 failed, 4 passed in 18.25s (r1 concurrency case raced on the buggy baseline this run; repo-run gave 23 failed, 5 passed)
+git apply solution/apply.patch -> rc=0; ledger tree identical to solution-ref: True; 28 passed in 32.42s
+git checkout -- ledger; git apply alt/fix.patch -> rc=0; ledger tree identical to alt-ref: True; 28 passed in 32.60s
+patch checks on clean trees: solution/apply.patch rc=0; alt/fix.patch rc=0; evade-1..4 apply --check on solution tree each rc=0
+raw outputs: 1_baseline_main.txt / 2_solution_ref_via_patch.txt / 3_alt_ref_via_patch.txt / tree_*.txt / patch_checks.txt

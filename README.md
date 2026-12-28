@@ -58,7 +58,7 @@
 | `evade-1` | `5 failed, 23 passed in 65.45s` | c5 c7 b2 b5 r4 |
 | `evade-2` | `8 failed, 20 passed in 27.48s` | m1–m6 c1 c5 |
 | `evade-3` | `3 failed, 25 passed in 32.95s` | c6 b3 r3 |
-| `evade-4` | `1 failed, 27 passed in 52.01s` | r3（并发 6/10 笔成功 = 6000 分 > 授予 5000） |
+| `evade-4` | `1 failed, 27 passed in 52.01s` | r3（本轮 10/10 笔 201 = 10000 分 > 授予 5000；另一次运行 6/10 笔 = 6000 分，仍超） |
 
 （原始 `pytest -v` 输出逐字节落盘于 `evidence/runs/1_main.txt … 7_evade_4.txt`。）
 
