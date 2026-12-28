@@ -64,15 +64,16 @@ evade-4=eb3109a5b8418d54ff922a641f74a3d4d520c205
 
 ## 2. Round-3 修复项（独立审查第 2 轮 D1–D5 逐条：缺陷 → 修改 → 测试证据）
 
-### D1（medium，R3 自述不一致）「18 个许可文件」实为 16 个
+### D1（medium，R3 自述不一致）许可文件数的旧声明（写 18）与实际（16）
 
 - 事实核对（本轮实测）：`git ls-files vendor/wheels` = **29** 个文件 = 12 个 `.whl` + `vendor/wheels/README.md`
   + `vendor/wheels/licenses/` 下 **16** 个许可文件（`git ls-files vendor/wheels/licenses` 16 行）。
 - 修改：`README.md`、`EVIDENCE.md`、`SELF-CHECK.md`、`TASK.md`（如涉及）、任务交接 `selfcheck.md` 与
-  `delivery.json` 的 `solution_text` 中所有「18 个许可文件」统一改为 **16**；保留「12 个 wheel」不变；
-  两个仓库重新生成 `MANIFEST.sha256`（solver 71 项 / solution 109→新清单，见 §6）。
+  `delivery.json` 的 `solution_text` 中所有把许可文件数写成 18 的旧声明统一改为 **16**；保留「12 个 wheel」不变；
+  两个仓库重新生成 `MANIFEST.sha256`（solver 71 项；solution 新清单 110 项，见 §6）。
 - 证据：`git ls-files vendor/wheels | Measure-Object -Line` = 29；`git ls-files vendor/wheels/licenses` = 16；
-  两个仓库与 delivery/selfcheck 全文 `grep "18 个许可"` 无命中（`_r3/grep_counts.txt`）。
+  当前声明核对：`grep -n "16 个许可" README.md EVIDENCE.md SELF-CHECK.md SOURCES.md TASK.md` 均命中 16 的表述；
+  除本节历史说明（写旧值 18）外，两个仓库与 delivery/selfcheck 没有把数量声明为 18 的现行文本。
 
 ### D2（medium）两套参考解对格式合法的 API 极值时间戳返回 500 JSON
 
