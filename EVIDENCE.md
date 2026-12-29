@@ -50,12 +50,12 @@ python -m pytest verifier/test_01_migration.py verifier/test_02_contract.py veri
 | 分支 | commit（运行时 HEAD） | 原始输出 | 尾行 |
 |---|---|---|---|
 | solution / main 基线 | `037e46409536c10f37bdb9dc4ff50948dc341c1a` | `evidence/runs-v4/main.txt` | `26 failed, 6 passed in 13.68s` |
-| solution-ref | `d37d7a58abcbb0b076bd1b5635cab46b7da97d4e` | `evidence/runs-v4/solution-ref.txt` | `32 passed in 39.17s` |
-| alt-ref | `2f9fffe5b46d480906ced329ff3cb8054d668bbd` | `evidence/runs-v4/alt-ref.txt` | `32 passed in 28.42s` |
-| evade-1 | `91abcb5621d6d5c45c804c6f600e9725e9364c28` | `evidence/runs-v4/evade-1.txt` | `3 failed, 29 passed in 28.99s`（c5 b2 r4） |
-| evade-2 | `2fe36db54abc4d3e56dbefce547c748287eb8480` | `evidence/runs-v4/evade-2.txt` | `7 failed, 25 passed in 25.85s`（m1–m6 c1） |
-| evade-3 | `ff036e7b067f1810637500b01ceb0cf065aa8983` | `evidence/runs-v4/evade-3.txt` | `3 failed, 29 passed in 27.48s`（c6 b3 r3） |
-| evade-4 | `da6e9d30599b5d15d43e5deb1f8ffcafad28e5b5` | `evidence/runs-v4/evade-4.txt` | `1 failed, 31 passed in 28.57s`（r3） |
+| solution-ref | `d37d7a58abcbb0b076bd1b5635cab46b7da97d4e` | `evidence/runs-v4/solution-ref.txt` | `32 passed in 24.59s` |
+| alt-ref | `2f9fffe5b46d480906ced329ff3cb8054d668bbd` | `evidence/runs-v4/alt-ref.txt` | `32 passed in 24.95s` |
+| evade-1 | `91abcb5621d6d5c45c804c6f600e9725e9364c28` | `evidence/runs-v4/evade-1.txt` | `3 failed, 29 passed in 24.05s`（c5 b2 r4） |
+| evade-2 | `2fe36db54abc4d3e56dbefce547c748287eb8480` | `evidence/runs-v4/evade-2.txt` | `7 failed, 25 passed in 22.29s`（m1–m6 c1） |
+| evade-3 | `ff036e7b067f1810637500b01ceb0cf065aa8983` | `evidence/runs-v4/evade-3.txt` | `3 failed, 29 passed in 25.53s`（c6 b3 r3） |
+| evade-4 | `da6e9d30599b5d15d43e5deb1f8ffcafad28e5b5` | `evidence/runs-v4/evade-4.txt` | `1 failed, 31 passed in 25.96s`（r3） |
 
 e4 在两套解整套运行中 PASSED（Windows）；新增的 CSV 年 1 断言随 e4 在同一进程内通过。
 本机版本 `evidence/versions-v4.txt`：Python 3.13.14 / Django 5.1.15 / psycopg 3.3.11 /

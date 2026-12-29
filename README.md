@@ -76,12 +76,12 @@ v4 七分支整套实测（`evidence/runs-v4/`，Windows 11 / Python 3.13.14 / P
 | 分支 | commit | 实测尾行 | 红集 |
 |---|---|---|---|
 | `solution` / main（基线） | `037e4640…` | `26 failed, 6 passed in 13.68s` | 绿 c4 c7 g1 g2 g3 e1；其余 26 红 |
-| `solution-ref` | `d37d7a58…` | `32 passed in 39.17s` | — |
-| `alt-ref` | `2f9fffe5…` | `32 passed in 28.42s` | — |
-| `evade-1` | `91abcb56…` | `3 failed, 29 passed in 28.99s` | c5 b2 r4 |
-| `evade-2` | `2fe36db5…` | `7 failed, 25 passed in 25.85s` | m1–m6 c1 |
-| `evade-3` | `ff036e7b…` | `3 failed, 29 passed in 27.48s` | c6 b3 r3 |
-| `evade-4` | `da6e9d30…` | `1 failed, 31 passed in 28.57s` | r3（并发超授予额） |
+| `solution-ref` | `d37d7a58…` | `32 passed in 24.59s` | — |
+| `alt-ref` | `2f9fffe5…` | `32 passed in 24.95s` | — |
+| `evade-1` | `91abcb56…` | `3 failed, 29 passed in 24.05s` | c5 b2 r4 |
+| `evade-2` | `2fe36db5…` | `7 failed, 25 passed in 22.29s` | m1–m6 c1 |
+| `evade-3` | `ff036e7b…` | `3 failed, 29 passed in 25.53s` | c6 b3 r3 |
+| `evade-4` | `da6e9d30…` | `1 failed, 31 passed in 25.96s` | r3（并发超授予额） |
 
 - **Linux CI 复测（v4，买家同环境）**：Python 3.12.16 + PostgreSQL 17.6（Debian）+ Django 5.1.15 +
   psycopg 3.3.11 + pytest 9.2.0；`year_format_check: 7/7 OK`；`solution-ref`（d37d7a5）`32 passed in 7.51s`，
@@ -105,8 +105,8 @@ v4 七分支整套实测（`evidence/runs-v4/`，Windows 11 / Python 3.13.14 / P
    `1-01-01T00:00:00Z`）；`verifier/test_07_bounds.py` 的 e4 在年 1 边界后追加 CSV 日期
    `0001-01-01` 四位断言（用例仍 32 例）；新增 `evidence/tools/year_format_check.py`（7 组
    年 1 / 31 / 999 / 1000 / 9999 自检）。
-3. **两套解复测**：Windows 3.13.14 + PG 17.6：solution-ref `32 passed in 39.17s`、alt-ref
-   `32 passed in 28.42s`；Linux CI（Python 3.12.16 + PostgreSQL 17.6 Debian）：solution-ref
+3. **两套解复测**：Windows 3.13.14 + PG 17.6：solution-ref `32 passed in 24.59s`、alt-ref
+   `32 passed in 24.95s`；Linux CI（Python 3.12.16 + PostgreSQL 17.6 Debian）：solution-ref
    `32 passed in 7.51s`、alt-ref `32 passed in 7.44s`；e4 均 PASSED。原始输出
    `evidence/runs-v4/`、`evidence/linux-ci/`；工作流 `.github/workflows/linux-verify.yml`。
 4. **补丁**：`solution/apply.patch` 与 `alt/fix.patch` 由 v4 树重新生成；全新匿名克隆

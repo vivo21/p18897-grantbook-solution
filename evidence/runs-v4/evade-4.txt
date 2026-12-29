@@ -2,10 +2,11 @@
 # branch: evade-4
 # commit: da6e9d30599b5d15d43e5deb1f8ffcafad28e5b5
 # command: python -m pytest verifier/test_01_migration.py verifier/test_02_contract.py verifier/test_03_business.py verifier/test_04_concurrency.py verifier/test_05_perf.py verifier/test_06_guards.py verifier/test_07_bounds.py -v -p no:cacheprovider
-# python: 3.10.11
-# started: 2026-12-30T02:37:43+0800
+# test_python: 3.13.14 (.venv)
+# wrapper_python: 3.10.11
+# started: 2026-12-30T02:45:30+0800
 # exit_code: 1
-# elapsed_sec: 29.51
+# elapsed_sec: 26.69
 # platform: win32
 ==============================================================================
 ============================= test session starts =============================
@@ -65,19 +66,19 @@ ______________ test_r3_concurrent_disbursements_never_over_award ______________
         assert not errors, errors
         statuses = Counter(r.status for r in results)
 >       assert statuses == Counter({201: 5, 422: 5}), statuses
-E       AssertionError: Counter({201: 10})
-E       assert Counter({201: 10}) == Counter({201: 5, 422: 5})
+E       AssertionError: Counter({201: 7, 422: 3})
+E       assert Counter({201: 7, 422: 3}) == Counter({201: 5, 422: 5})
 E         
 E         Differing items:
-E         {201: 10} != {201: 5}
-E         Right contains 1 more item:
-E         {422: 5}
+E         {201: 7} != {201: 5}
+E         {422: 3} != {422: 5}
 E         
-E         Full diff: (-: missing in left side, +: extra in left side)...
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           Counter({...
 E         
 E         ...Full output truncated, use '-vv' to show
 
 verifier\test_04_concurrency.py:80: AssertionError
 =========================== short test summary info ===========================
 FAILED verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award
-======================== 1 failed, 31 passed in 28.57s ========================
+======================== 1 failed, 31 passed in 25.96s ========================

@@ -55,8 +55,8 @@ L389: | g 回归 | `test_06_guards.py` | 3 | legacy 夹具 sha256 与旧库行�
 L390: | e 极值 | `test_07_bounds.py` | 4 | CSV 日期极值（0001-01-01 / 9999-12-31）、金额与 page 的整数上界（422 JSON）、bigint 上限与累计溢出 + 关账数值快照、API 时间戳极值（格式合法但 UTC / UTC+8 越界 → 422 JSON，不落库、不 500；可表示边界 201；年 1 / 年 9999 的 API 与 CSV 日期均为四位年份输出） |
 
 ## G. v4 两套解结果尾行（evidence/runs-v4、evidence/linux-ci）
-Windows solution-ref: ============================= 32 passed in 39.17s =============================
-Windows alt-ref: ============================= 32 passed in 28.42s =============================
+Windows solution-ref: ============================= 32 passed in 24.59s =============================
+Windows alt-ref: ============================= 32 passed in 24.95s =============================
 Linux solution-ref: 32 passed in 7.51s（Python 3.12.16 / PostgreSQL 17.6）
 Linux alt-ref: 32 passed in 7.44s（Python 3.12.16 / PostgreSQL 17.6）
 e4 在两套解 Windows + Linux 均 PASSED（新增年 1 CSV 日期四位断言）

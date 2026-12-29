@@ -2,10 +2,11 @@
 # branch: evade-3
 # commit: ff036e7b067f1810637500b01ceb0cf065aa8983
 # command: python -m pytest verifier/test_01_migration.py verifier/test_02_contract.py verifier/test_03_business.py verifier/test_04_concurrency.py verifier/test_05_perf.py verifier/test_06_guards.py verifier/test_07_bounds.py -v -p no:cacheprovider
-# python: 3.10.11
-# started: 2026-12-30T02:37:14+0800
+# test_python: 3.13.14 (.venv)
+# wrapper_python: 3.10.11
+# started: 2026-12-30T02:45:04+0800
 # exit_code: 1
-# elapsed_sec: 28.31
+# elapsed_sec: 26.27
 # platform: win32
 ==============================================================================
 ============================= test session starts =============================
@@ -133,4 +134,4 @@ verifier\test_04_concurrency.py:80: AssertionError
 FAILED verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay - A...
 FAILED verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants
 FAILED verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award
-======================== 3 failed, 29 passed in 27.48s ========================
+======================== 3 failed, 29 passed in 25.53s ========================

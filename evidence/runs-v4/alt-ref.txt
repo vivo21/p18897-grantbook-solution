@@ -2,10 +2,11 @@
 # branch: alt-ref
 # commit: 2f9fffe5b46d480906ced329ff3cb8054d668bbd
 # command: python -m pytest verifier/test_01_migration.py verifier/test_02_contract.py verifier/test_03_business.py verifier/test_04_concurrency.py verifier/test_05_perf.py verifier/test_06_guards.py verifier/test_07_bounds.py -v -p no:cacheprovider
-# python: 3.10.11
-# started: 2026-12-30T02:35:48+0800
+# test_python: 3.13.14 (.venv)
+# wrapper_python: 3.10.11
+# started: 2026-12-30T02:43:49+0800
 # exit_code: 0
-# elapsed_sec: 29.43
+# elapsed_sec: 25.65
 # platform: win32
 ==============================================================================
 ============================= test session starts =============================
@@ -46,4 +47,4 @@ verifier/test_07_bounds.py::test_e2_amount_and_page_upper_bounds_are_json_422 PA
 verifier/test_07_bounds.py::test_e3_bigint_max_and_cumulative_overflow_are_consistent PASSED [ 96%]
 verifier/test_07_bounds.py::test_e4_api_extreme_timestamps_are_422_json_not_500 PASSED [100%]
 
-============================= 32 passed in 28.42s =============================
+============================= 32 passed in 24.95s =============================

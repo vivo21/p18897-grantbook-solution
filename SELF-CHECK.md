@@ -19,8 +19,8 @@
   `verifier/test_07_bounds.py` e4 增加年 1 CSV 日期四位断言（仍 32 例）；新增
   `evidence/tools/year_format_check.py`；`solution`、`solution-ref`、`alt-ref`、`evade-1..4`、
   `solver` 全部提交同一修复；重新生成 `solution/apply.patch`、`alt/fix.patch`。
-- 实测：Windows 3.13.14 + PG 17.6：solution-ref `32 passed in 39.17s`、alt-ref
-  `32 passed in 28.42s`、基线 `26 failed, 6 passed in 15.59s`、evade-1..4 分别 3F/7F/3F/1F；
+- 实测：Windows 3.13.14 + PG 17.6：solution-ref `32 passed in 24.59s`、alt-ref
+  `32 passed in 24.95s`、基线 `26 failed, 6 passed in 13.68s`、evade-1..4 分别 3F/7F/3F/1F；
   Linux CI（Python 3.12.16 + PostgreSQL 17.6，run 52587002616）：solution-ref `32 passed in 7.51s`、
   alt-ref `32 passed in 7.44s`，`year_format_check: 7/7 OK`；e4 两套解在两平台均 PASSED。
   全新匿名克隆 `evidence/clone-v4/`：基线 26F/6P → solution 补丁 32P(29.41s) → alt 补丁 32P(26.94s)，

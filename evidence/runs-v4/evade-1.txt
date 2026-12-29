@@ -2,10 +2,11 @@
 # branch: evade-1
 # commit: 91abcb5621d6d5c45c804c6f600e9725e9364c28
 # command: python -m pytest verifier/test_01_migration.py verifier/test_02_contract.py verifier/test_03_business.py verifier/test_04_concurrency.py verifier/test_05_perf.py verifier/test_06_guards.py verifier/test_07_bounds.py -v -p no:cacheprovider
-# python: 3.10.11
-# started: 2026-12-30T02:36:18+0800
+# test_python: 3.13.14 (.venv)
+# wrapper_python: 3.10.11
+# started: 2026-12-30T02:44:14+0800
 # exit_code: 1
-# elapsed_sec: 29.93
+# elapsed_sec: 24.75
 # platform: win32
 ==============================================================================
 ============================= test session starts =============================
@@ -152,4 +153,4 @@ verifier\test_04_concurrency.py:124: AssertionError
 FAILED verifier/test_02_contract.py::test_c5_refund_lifecycle_and_caps - Asse...
 FAILED verifier/test_03_business.py::test_b2_refund_cap_across_multiple_partial_refunds
 FAILED verifier/test_04_concurrency.py::test_r4_concurrent_refunds_never_over_refund
-======================== 3 failed, 29 passed in 28.99s ========================
+======================== 3 failed, 29 passed in 24.05s ========================
