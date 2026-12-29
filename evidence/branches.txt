@@ -1,8 +1,14 @@
-main=fcc68d2732a1831f9b02c8f032cc78c27526a868
-solution-ref=bd74cd0385c1556453e7eb26d868bbc42e06a385
-alt-ref=8cc426b35733d58f5d98a153bc2f3ad1ee33955a
-evade-1=22e5b2c3fb6f4dacf83dc82de341d574c50a4a9a
-evade-2=447abc61fff145461dbf5572cff0bf295f0af15e
-evade-3=90cbeaa178b37ed9579a98c1380609d983e699ec
-evade-4=eb3109a5b8418d54ff922a641f74a3d4d520c205
-note=main = code-baseline commit (shared code/verifier); later main commits only add docs/evidence/patches/manifest
+# v4 (2026-12-30, order message #6182) — git rev-parse on pushed branches
+solution-ref=d37d7a58abcbb0b076bd1b5635cab46b7da97d4e
+alt-ref=2f9fffe5b46d480906ced329ff3cb8054d668bbd
+evade-1=91abcb5621d6d5c45c804c6f600e9725e9364c28
+evade-2=2fe36db54abc4d3e56dbefce547c748287eb8480
+evade-3=ff036e7b067f1810637500b01ceb0cf065aa8983
+evade-4=da6e9d30599b5d15d43e5deb1f8ffcafad28e5b5
+solver=ef742c474d6697daa8d7a81c4b407d4d9622b8f9
+# solution branch (main) HEAD: see remote refs/heads/solution (v4 docs/evidence commit on top of code fix 612de27)
+# v3 history (superseded): solution 3a2492c562cf6ab8a07b6478b8b476a1774518de;
+#   solution-ref bd74cd0385c1556453e7eb26d868bbc42e06a385; alt-ref 8cc426b35733d58f5d98a153bc2f3ad1ee33955a;
+#   evade-1 22e5b2c3fb6f4dacf83dc82de341d574c50a4a9a; evade-2 447abc61fff145461dbf5572cff0bf295f0af15e;
+#   evade-3 90cbeaa178b37ed9579a98c1380609d983e699ec; evade-4 eb3109a5b8418d54ff922a641f74a3d4d520c205;
+#   solver 76f7ad4d25ddad444e65fd69882a701810574785

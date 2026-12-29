@@ -1,10 +1,49 @@
-# SELF-CHECK —— p18897 执行方自查（SOP §4 八道闸门，Round 3 / v3）
+# SELF-CHECK —— p18897 执行方自查（SOP §4 八道闸门；v4 订单消息 #6182，Round 3 历史保留在下方）
 
 任务：ClawHunt #18897「[客户代发] B5 重构迁移·Django + Postgres·困难·#09884」，中标 $92.15。
 形态：做题者工作区（干净初始 workspace）+ 独立 solution 包（参考解/证据/文档），两个 public 仓库。
 结论：**Round-3 修复完成并冻结；未推任何仓库 main、未向平台提交 solution；无阻塞，等待下一轮独立审查。**
 
 > 逐条命令、原始输出与 commit SHA 见 `EVIDENCE.md`、`evidence/` 与任务交接 `selfcheck.md`。
+
+## v4 本轮（2026-12-30，订单消息 #6182）
+
+- 触发：买家复验 Linux / Python 3.12 / PostgreSQL 17.6 下两套解 31/32；e4 将
+  `0001-01-01T00:00:00Z` 返回为 `1-01-01T00:00:00Z`；并要求说明签约材料四项
+  （roombook 33 例、done=25、并发成功 1、查询≤4）与当前包的对应、附证据、给“已确认调整”的记录位置。
+- 已核实是真问题：共享 `ledger/util.py` 的 `iso_z`（`strftime("%Y-%m-%dT%H:%M:%S")`）与
+  `local_period`（`strftime("%Y-%m")`）在 glibc 下年 < 1000 不补零；`ledger/views.py` CSV
+  「发生日期」同根因。Windows 补零，所以 v1–v3 本机 32/32、Linux 31/32。
+- 修复：改用显式 `"%04d-..."` 格式化（`iso_z` / `local_period` / 新增 `local_date_str`），
+  CSV 改用 `local_date_str`；`oracle_expected.py` 同步；`TASK.md` §3/§4/§8 写明四位年份；
+  `verifier/test_07_bounds.py` e4 增加年 1 CSV 日期四位断言（仍 32 例）；新增
+  `evidence/tools/year_format_check.py`；`solution`、`solution-ref`、`alt-ref`、`evade-1..4`、
+  `solver` 全部提交同一修复；重新生成 `solution/apply.patch`、`alt/fix.patch`。
+- 实测：Windows 3.13.14 + PG 17.6：solution-ref `32 passed in 39.17s`、alt-ref
+  `32 passed in 28.42s`、基线 `26 failed, 6 passed in 15.59s`、evade-1..4 分别 3F/7F/3F/1F；
+  Linux CI（Python 3.12.16 + PostgreSQL 17.6，run 52587002616）：solution-ref `32 passed in 7.51s`、
+  alt-ref `32 passed in 7.44s`，`year_format_check: 7/7 OK`；e4 两套解在两平台均 PASSED。
+  全新匿名克隆 `evidence/clone-v4/`：基线 26F/6P → solution 补丁 32P(29.41s) → alt 补丁 32P(26.94s)，
+  应用后 `ledger/` 与对应分支零差异；evade 补丁在 solution-ref 树 `git apply --check` 全 0。
+- 证据与文档：`EVIDENCE.md` v4 节、`evidence/runs-v4/`、`evidence/linux-ci/`、
+  `evidence/versions-v4.txt`、`evidence/clone-v4/`、`BID-TRACE.md`、`evidence/bid/four_items_check.txt`。
+- 签约材料四项（如实核查，不编造确认记录）：
+  1) roombook 33 例 → 当前 GrantBook 32 例：**无对应**（题目与用例数均不同）；
+  2) done=25 → 当前包 `done`/`legacy_done` 0 命中、种子为 8/40/10/18：**无对应**；
+  3) 并发成功 1 → 当前 r1（1×201+9×200，同引用 1 行）、r2（1×201+9×409）、r5（1×201+5×200）：
+     **同形对应（业务不同）**；
+  4) 查询≤4 → 当前仅捐赠列表第一/第二页 ≤4 SQL（p2）同形；基金列表/详情 ≤5（p1），无
+     “详情≤2 / 月统计 1 条聚合”：**部分对应**。
+  **已确认调整记录不存在**：平台订单线程 events 5 条（posted→bid 109995 accepted→chosen→
+  sent v1→message #6182），订单消息 `total=1`，工作间 `entries=[]`、无 canvas；两仓 v3 及之前
+  历史/文档从未记录 roombook→GrantBook 调整。含“已确认调整”的记录位置：无。
+- 本轮边界：只按 #6182 修 GrantBook 年份输出并说明四项；**未**按 bid 109995 重做 roombook
+  题包（33 例、300 条预约含 25 条 legacy_done 等），不声明签约材料的 roombook 承诺已兑现；
+  若以签约材料为准，需要另行返工并重新交付。此项为未关闭的契约偏离，如实留给买家/平台裁决。
+- 发布动作（与已提交交付后的消息处理规则一致）：推送到两个公开仓库的交付分支
+  （solution 仓 `solution`/`main`、`solution-ref`、`alt-ref`、`evade-1..4`；工作区仓
+  `solver`/`main`）；未向平台 POST solution（平台已禁止）；最终 SHA 以本轮回复与远程 HEAD 为准。
+  `delivery.json`/`review.json`/原 `selfcheck.md` 未改（原任务目录只读）。
 
 ## 0. 本轮修复（独立审查第 2 轮 D1–D5 的处置）
 

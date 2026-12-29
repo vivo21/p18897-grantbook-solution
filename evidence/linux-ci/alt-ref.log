@@ -1,0 +1,518 @@
+﻿verifier-alt-ref	Set up job	﻿2026-12-29T18:34:31.2940420Z Current runner version: '2.338.2'
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2978619Z ##[group]Runner Image Provisioner
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2979980Z Hosted Compute Agent
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2981468Z Version: 20261111.635
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2982921Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2984160Z Build Date: 2026-11-11T01:49:01Z
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2985443Z Worker ID: {f785e1f6-d409-48f0-bb0b-f10bd7334396}
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2986734Z Region: eastus
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2987673Z Cloud: Azure
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2988743Z ##[endgroup]
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2990942Z ##[group]Operating System
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2992501Z Ubuntu
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2993413Z 24.04.5
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2994253Z LTS
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2995267Z ##[endgroup]
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2996226Z ##[group]Runner Image
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2997350Z Image: ubuntu-24.04
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.2998306Z Version: 20261129.29.1
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3000315Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3003525Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3005410Z ##[endgroup]
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3007289Z ##[group]GITHUB_TOKEN Permissions
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3010526Z Contents: read
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3011498Z Metadata: read
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3012770Z ##[endgroup]
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3015865Z Secret source: Actions
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3017624Z Cache mode: write
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3019070Z Prepare workflow directory
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3694525Z Prepare all required actions
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.3805667Z Getting action download info
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.6489783Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+verifier-alt-ref	Set up job	2026-12-29T18:34:31.8004696Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+verifier-alt-ref	Set up job	2026-12-29T18:34:32.0054701Z Complete job name: verifier-alt-ref
+verifier-alt-ref	Initialize containers	﻿2026-12-29T18:34:32.0696433Z ##[group]Checking docker version
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.0710335Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.1922943Z '1.48'
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.1944936Z Docker daemon API version: '1.48'
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.1945882Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.2159371Z '1.48'
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.2176901Z Docker client API version: '1.48'
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.2183604Z ##[endgroup]
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.2186803Z ##[group]Clean up resources from previous jobs
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.2193351Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=46583a"
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.2378016Z ##[command]/usr/bin/docker network prune --force --filter "label=46583a"
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.2580113Z ##[endgroup]
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.2580806Z ##[group]Create local container network
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.2591309Z ##[command]/usr/bin/docker network create --label 46583a github_network_8f21759aac3c4291b15ec5a775a80f75
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.3217734Z c930c0d3238f4f3320db9e016a88dc8220f8fdb133e15d4889dc86b69203df6c
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.3250844Z ##[endgroup]
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.3277140Z ##[group]Starting postgres service container
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.3300692Z ##[command]/usr/bin/docker pull postgres:17.6
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.5918281Z 17.6: Pulling from library/postgres
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6652150Z d7ecded7702a: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6654892Z d95a46ea6a60: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6656120Z df684e12be42: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6656934Z baf316c053aa: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6657698Z b3ec056f36c4: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6658421Z f9f6c3699755: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6659145Z 30854ed26966: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6659894Z 639bc10553ca: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6660650Z 5d95d2afb8ab: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6661374Z 0424836d8a95: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6662323Z 4b0b164c9bcd: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6663277Z 36e0cf935aa6: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6664775Z 36b8b7af114e: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6666059Z 5df7a8bf57f1: Pulling fs layer
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6666934Z baf316c053aa: Waiting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6667736Z b3ec056f36c4: Waiting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6668510Z f9f6c3699755: Waiting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6669264Z 5d95d2afb8ab: Waiting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6670017Z 0424836d8a95: Waiting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6670753Z 30854ed26966: Waiting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6671486Z 639bc10553ca: Waiting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6672506Z 4b0b164c9bcd: Waiting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6673332Z 36e0cf935aa6: Waiting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6674323Z 36b8b7af114e: Waiting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.6675273Z 5df7a8bf57f1: Waiting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.7145654Z d95a46ea6a60: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.7426233Z df684e12be42: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.7427740Z df684e12be42: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.7547345Z baf316c053aa: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.7549578Z baf316c053aa: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8032754Z f9f6c3699755: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8035141Z f9f6c3699755: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8036392Z b3ec056f36c4: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8037545Z b3ec056f36c4: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8129136Z d7ecded7702a: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8133342Z d7ecded7702a: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8283108Z 30854ed26966: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8285418Z 30854ed26966: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8350602Z 639bc10553ca: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8641410Z 0424836d8a95: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8643401Z 0424836d8a95: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8686759Z 4b0b164c9bcd: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8690147Z 4b0b164c9bcd: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8934179Z 36e0cf935aa6: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8936206Z 36e0cf935aa6: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8956620Z 36b8b7af114e: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.8957952Z 36b8b7af114e: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:32.9240513Z 5df7a8bf57f1: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:33.2522525Z 5d95d2afb8ab: Verifying Checksum
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:33.2533554Z 5d95d2afb8ab: Download complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:33.9584332Z d7ecded7702a: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:34.2415055Z d95a46ea6a60: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:34.4232932Z df684e12be42: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:34.4657765Z baf316c053aa: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:34.7981658Z b3ec056f36c4: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:34.8548063Z f9f6c3699755: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:34.8632497Z 30854ed26966: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:34.8718110Z 639bc10553ca: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:37.9653689Z 5d95d2afb8ab: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:37.9808824Z 0424836d8a95: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:37.9903470Z 4b0b164c9bcd: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:37.9990153Z 36e0cf935aa6: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.0119230Z 36b8b7af114e: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.0213832Z 5df7a8bf57f1: Pull complete
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.0255389Z Digest: sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.0269638Z Status: Downloaded newer image for postgres:17.6
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.0280608Z docker.io/library/postgres:17.6
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.0354674Z ##[command]/usr/bin/docker create --name fd5aea8adc3d4d3da3b9f0270d8696fd_postgres176_4b17b3 --label 46583a --network github_network_8f21759aac3c4291b15ec5a775a80f75 --network-alias postgres -p 5433:5432 --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20 -e "POSTGRES_USER=postgres" -e "POSTGRES_PASSWORD=clawhunt123" -e "POSTGRES_DB=grantbook" -e GITHUB_ACTIONS=true -e CI=true postgres:17.6
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.0668167Z 29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.0697753Z ##[command]/usr/bin/docker start 29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.4307228Z 29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.4332998Z ##[command]/usr/bin/docker ps --all --filter id=29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.4501883Z 29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a Up Less than a second (health: starting)
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.4530705Z ##[command]/usr/bin/docker port 29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.4698067Z 5432/tcp -> 0.0.0.0:5433
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.4698682Z 5432/tcp -> [::]:5433
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.4763938Z ##[endgroup]
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.4775959Z ##[group]Waiting for all services to be ready
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.4794927Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.4975146Z starting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:38.5005713Z postgres service is starting, waiting 2 seconds before checking again.
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:40.5004602Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:40.5156226Z starting
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:40.5173638Z postgres service is starting, waiting 3 seconds before checking again.
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:44.2729532Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:44.2880292Z healthy
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:44.2915556Z postgres service is healthy.
+verifier-alt-ref	Initialize containers	2026-12-29T18:34:44.2916235Z ##[endgroup]
+verifier-alt-ref	Checkout alt-ref	﻿2026-12-29T18:34:44.3207848Z ##[group]Run actions/checkout@v4
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3208438Z with:
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3208643Z   ref: alt-ref
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3208842Z   fetch-depth: 1
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3209085Z   repository: vivo21/p18897-grantbook-solution
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3211547Z   token: ***
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3211754Z   ssh-strict: true
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3211973Z   ssh-user: git
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3212341Z   persist-credentials: true
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3212575Z   clean: true
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3212777Z   sparse-checkout-cone-mode: true
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3213023Z   fetch-tags: false
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3292739Z   show-progress: true
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3293015Z   lfs: false
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3293208Z   submodules: false
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3293424Z   set-safe-directory: true
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3293672Z   allow-unsafe-pr-checkout: false
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3294435Z env:
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3294635Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3294879Z   GRANTBOOK_DB_PORT: 5433
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3295138Z   GRANTBOOK_DB_USER: postgres
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3295477Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3295780Z   GRANTBOOK_DB_NAME: grantbook
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3296059Z   PYTHONUTF8: 1
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3296276Z   PYTHONIOENCODING: utf-8
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.3296523Z ##[endgroup]
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6231071Z Syncing repository: vivo21/p18897-grantbook-solution
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6233548Z ##[group]Getting Git version info
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6234130Z Working directory is '/home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution'
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6235371Z [command]/usr/bin/git version
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6318755Z git version 2.56.1
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6342537Z ##[endgroup]
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6359478Z Temporarily overriding HOME='/home/runner/work/_temp/6c481037-42c2-4eee-8584-e6ff553dd772' before making global git config changes
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6366882Z Adding repository directory to the temporary git global config as a safe directory
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6368137Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6433727Z Deleting the contents of '/home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution'
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6440417Z ##[group]Initializing the repository
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6446901Z [command]/usr/bin/git init /home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6598124Z hint: Using 'master' as the name for the initial branch. This default branch name
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6601809Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6606853Z hint: to use in all of your new repositories, which will suppress this warning,
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6607876Z hint: call:
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6608220Z hint:
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6608776Z hint: 	git config --global init.defaultBranch <name>
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6609306Z hint:
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6609786Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6610690Z hint: 'development'. The just-created branch can be renamed via this command:
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6611636Z hint:
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6611954Z hint: 	git branch -m <name>
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6612602Z hint:
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6612962Z hint: Disable this message with "git config set advice.defaultBranchName false"
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6613691Z Initialized empty Git repository in /home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution/.git/
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6615054Z [command]/usr/bin/git remote add origin https://github.com/vivo21/p18897-grantbook-solution
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6670001Z ##[endgroup]
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6670698Z ##[group]Disabling automatic garbage collection
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6682948Z [command]/usr/bin/git config --local gc.auto 0
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6717786Z ##[endgroup]
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6718457Z ##[group]Setting up auth
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6738264Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.6774633Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.7214447Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.7268173Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.7530195Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.7578601Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.7831647Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.7885775Z ##[endgroup]
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.7886438Z ##[group]Fetching the repository
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:44.7900671Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/heads/alt-ref*:refs/remotes/origin/alt-ref* +refs/tags/alt-ref*:refs/tags/alt-ref*
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.5303110Z From https://github.com/vivo21/p18897-grantbook-solution
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.5304094Z  * [new branch]      alt-ref    -> origin/alt-ref
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.5309365Z ##[endgroup]
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.5310100Z ##[group]Determining the checkout info
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.5320162Z [command]/usr/bin/git branch --list --remote origin/alt-ref
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.5369934Z   origin/alt-ref
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.5376179Z ##[endgroup]
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.5397820Z [command]/usr/bin/git sparse-checkout disable
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.5466175Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.5508768Z ##[group]Checking out the ref
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.5513946Z [command]/usr/bin/git checkout --progress --force -B alt-ref refs/remotes/origin/alt-ref
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.6152494Z Switched to a new branch 'alt-ref'
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.6157790Z branch 'alt-ref' set up to track 'origin/alt-ref'.
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.6168911Z ##[endgroup]
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.6238555Z [command]/usr/bin/git log -1 --format=%H
+verifier-alt-ref	Checkout alt-ref	2026-12-29T18:34:45.6267543Z 2f9fffe5b46d480906ced329ff3cb8054d668bbd
+verifier-alt-ref	Setup Python 3.12	﻿2026-12-29T18:34:45.6537814Z ##[group]Run actions/setup-python@v5
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6538131Z with:
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6538328Z   python-version: 3.12
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6538562Z   check-latest: false
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6540955Z   token: ***
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6541165Z   update-environment: true
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6541416Z   allow-prereleases: false
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6541651Z   freethreaded: false
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6541847Z env:
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6542330Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6542607Z   GRANTBOOK_DB_PORT: 5433
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6542837Z   GRANTBOOK_DB_USER: postgres
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6543090Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6543350Z   GRANTBOOK_DB_NAME: grantbook
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6543576Z   PYTHONUTF8: 1
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6543783Z   PYTHONIOENCODING: utf-8
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.6544002Z ##[endgroup]
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.8007455Z ##[group]Installed versions
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.8099104Z (node:2722) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.8100516Z (Use `node --trace-deprecation ...` to show where the warning was created)
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.8101294Z Successfully set up CPython (3.12.16)
+verifier-alt-ref	Setup Python 3.12	2026-12-29T18:34:45.8102195Z ##[endgroup]
+verifier-alt-ref	Install dependencies (requirements.txt)	﻿2026-12-29T18:34:45.8271344Z ##[group]Run python --version
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8271731Z ^[[36;1mpython --version^[[0m
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8272270Z ^[[36;1mpython -m pip install --upgrade pip^[[0m
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8272657Z ^[[36;1mpython -m pip install -r requirements.txt^[[0m
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8273476Z ^[[36;1mpython -c "import sys, django, psycopg, pytest; print('python', sys.version.split()[0], 'django', django.__version__, 'psycopg', psycopg.__version__, 'pytest', pytest.__version__)"^[[0m
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8334211Z shell: /usr/bin/bash -e {0}
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8334491Z env:
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8334697Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8334977Z   GRANTBOOK_DB_PORT: 5433
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8335216Z   GRANTBOOK_DB_USER: postgres
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8335468Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8335734Z   GRANTBOOK_DB_NAME: grantbook
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8335955Z   PYTHONUTF8: 1
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8336158Z   PYTHONIOENCODING: utf-8
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8336444Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8336923Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8337376Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8337767Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8338152Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8338542Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8338869Z ##[endgroup]
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:45.8678822Z Python 3.12.16
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:46.5633390Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (26.3)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:46.6474203Z Collecting pip
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:46.6963130Z   Downloading pip-26.3.1-py3-none-any.whl.metadata (4.6 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:46.7039860Z Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:46.7418957Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 171.6 MB/s  0:00:00
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:46.8083101Z Installing collected packages: pip
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:46.8084408Z   Attempting uninstall: pip
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:46.8104210Z     Found existing installation: pip 26.3
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:46.9184819Z     Uninstalling pip-26.3:
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:46.9254349Z       Successfully uninstalled pip-26.3
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9730936Z Successfully installed pip-26.3.1
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.4835354Z Collecting Django==5.1.15 (from -r requirements.txt (line 1))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.5388313Z   Downloading django-5.1.15-py3-none-any.whl.metadata (4.1 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.5600462Z Collecting psycopg==3.3.11 (from psycopg[binary]==3.3.11->-r requirements.txt (line 2))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.5643621Z   Downloading psycopg-3.3.11-py3-none-any.whl.metadata (4.3 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.5866311Z Collecting tzdata==2026.6 (from -r requirements.txt (line 3))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.5907025Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.6163649Z Collecting pytest==9.2.0 (from -r requirements.txt (line 4))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.6203290Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.6394725Z Collecting asgiref<4,>=3.8.1 (from Django==5.1.15->-r requirements.txt (line 1))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.6430738Z   Downloading asgiref-3.14.0-py3-none-any.whl.metadata (13 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.6576289Z Collecting sqlparse>=0.3.1 (from Django==5.1.15->-r requirements.txt (line 1))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.6621008Z   Downloading sqlparse-0.6.1-py3-none-any.whl.metadata (6.9 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.6938225Z Collecting typing-extensions>=4.6 (from psycopg==3.3.11->psycopg[binary]==3.3.11->-r requirements.txt (line 2))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.6989669Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.7108919Z Collecting iniconfig>=2 (from pytest==9.2.0->-r requirements.txt (line 4))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.7172873Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.7329557Z Collecting packaging>=24 (from pytest==9.2.0->-r requirements.txt (line 4))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.7375422Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.7505851Z Collecting pluggy<2,>=1.6 (from pytest==9.2.0->-r requirements.txt (line 4))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.7548872Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.7738515Z Collecting pygments>=2.15 (from pytest==9.2.0->-r requirements.txt (line 4))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.7792612Z   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.9544371Z Collecting psycopg-binary==3.3.11 (from psycopg[binary]==3.3.11->-r requirements.txt (line 2))
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.9584234Z   Downloading psycopg_binary-3.3.11-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.9717493Z Downloading django-5.1.15-py3-none-any.whl (8.3 MB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.0330514Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.3/8.3 MB 157.9 MB/s  0:00:00
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.0369786Z Downloading psycopg-3.3.11-py3-none-any.whl (229 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.0433770Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.0519920Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.0588406Z Downloading psycopg_binary-3.3.11-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.0730096Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 317.8 MB/s  0:00:00
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.0782557Z Downloading asgiref-3.14.0-py3-none-any.whl (28 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.0840274Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.0899655Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.0965668Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.1032648Z Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.1112358Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 212.0 MB/s  0:00:00
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.1156687Z Downloading sqlparse-0.6.1-py3-none-any.whl (51 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.1216458Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:49.2359695Z Installing collected packages: tzdata, typing-extensions, sqlparse, pygments, psycopg-binary, pluggy, packaging, iniconfig, asgiref, pytest, psycopg, Django
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:52.6294932Z 
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:52.6314032Z Successfully installed Django-5.1.15 asgiref-3.14.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 psycopg-3.3.11 psycopg-binary-3.3.11 pygments-2.21.1 pytest-9.2.0 sqlparse-0.6.1 typing-extensions-4.16.0 tzdata-2026.6
+verifier-alt-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:53.0731680Z python 3.12.16 django 5.1.15 psycopg 3.3.11 pytest 9.2.0
+verifier-alt-ref	Show PostgreSQL version	﻿2026-12-29T18:34:53.1120107Z ##[group]Run python -c "import psycopg; c=psycopg.connect(host='127.0.0.1', port=5433, user='postgres', password='clawhunt123', dbname='grantbook'); print(c.execute('select version()').fetchone()[0]); c.close()"
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1121625Z ^[[36;1mpython -c "import psycopg; c=psycopg.connect(host='127.0.0.1', port=5433, user='postgres', password='clawhunt123', dbname='grantbook'); print(c.execute('select version()').fetchone()[0]); c.close()"^[[0m
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1166360Z shell: /usr/bin/bash -e {0}
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1166623Z env:
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1166817Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1167058Z   GRANTBOOK_DB_PORT: 5433
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1167290Z   GRANTBOOK_DB_USER: postgres
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1167540Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1167803Z   GRANTBOOK_DB_NAME: grantbook
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1168029Z   PYTHONUTF8: 1
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1168237Z   PYTHONIOENCODING: utf-8
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1168530Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1169024Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1169449Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1169832Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1170216Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1170603Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.1170927Z ##[endgroup]
+verifier-alt-ref	Show PostgreSQL version	2026-12-29T18:34:53.2900507Z PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+verifier-alt-ref	Year-format self-check (no DB)	﻿2026-12-29T18:34:53.3230536Z ##[group]Run python evidence/tools/year_format_check.py
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3231009Z ^[[36;1mpython evidence/tools/year_format_check.py^[[0m
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3274664Z shell: /usr/bin/bash -e {0}
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3274928Z env:
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3275124Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3275388Z   GRANTBOOK_DB_PORT: 5433
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3275630Z   GRANTBOOK_DB_USER: postgres
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3275885Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3276163Z   GRANTBOOK_DB_NAME: grantbook
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3276421Z   PYTHONUTF8: 1
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3276623Z   PYTHONIOENCODING: utf-8
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3276909Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3277343Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3277768Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3278148Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3278578Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3278972Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3279304Z ##[endgroup]
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3610354Z platform: linux python: 3.12.16
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3611160Z 0001-01-01T00:00:00+00:00 -> ('0001-01-01T00:00:00Z', '0001-01', '0001-01-01')
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3611995Z 0001-01-01T07:59:59+00:00 -> ('0001-01-01T07:59:59Z', '0001-01', '0001-01-01')
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3613140Z 0031-12-31T23:59:59+00:00 -> ('0031-12-31T23:59:59Z', '0032-01', '0032-01-01')
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3644300Z 0999-12-31T23:59:59+00:00 -> ('0999-12-31T23:59:59Z', '1000-01', '1000-01-01')
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3645212Z 1000-01-01T00:00:00+00:00 -> ('1000-01-01T00:00:00Z', '1000-01', '1000-01-01')
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3645974Z 9999-12-31T15:59:59+00:00 -> ('9999-12-31T15:59:59Z', '9999-12', '9999-12-31')
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3646738Z 2026-12-31T16:30:00+00:00 -> ('2026-12-31T16:30:00Z', '2027-01', '2027-01-01')
+verifier-alt-ref	Year-format self-check (no DB)	2026-12-29T18:34:53.3647381Z year_format_check: 7/7 OK
+verifier-alt-ref	Run verifier (7 files, 32 cases)	﻿2026-12-29T18:34:53.3699256Z ##[group]Run python -m pytest \
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3699606Z ^[[36;1mpython -m pytest \^[[0m
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3699883Z ^[[36;1m  verifier/test_01_migration.py \^[[0m
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3700191Z ^[[36;1m  verifier/test_02_contract.py \^[[0m
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3700672Z ^[[36;1m  verifier/test_03_business.py \^[[0m
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3700965Z ^[[36;1m  verifier/test_04_concurrency.py \^[[0m
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3701267Z ^[[36;1m  verifier/test_05_perf.py \^[[0m
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3701538Z ^[[36;1m  verifier/test_06_guards.py \^[[0m
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3701812Z ^[[36;1m  verifier/test_07_bounds.py \^[[0m
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3702317Z ^[[36;1m  -v -p no:cacheprovider^[[0m
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3745777Z shell: /usr/bin/bash -e {0}
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3746028Z env:
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3746232Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3746480Z   GRANTBOOK_DB_PORT: 5433
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3746724Z   GRANTBOOK_DB_USER: postgres
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3746995Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3747272Z   GRANTBOOK_DB_NAME: grantbook
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3747555Z   PYTHONUTF8: 1
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3747780Z   PYTHONIOENCODING: utf-8
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3748088Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3748545Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3748989Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3749383Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3749770Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3750172Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.3750502Z ##[endgroup]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.8048962Z ============================= test session starts ==============================
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.8050214Z platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:53.8051463Z rootdir: /home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:54.1416438Z collecting ... collected 32 items
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:54.1416870Z 
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:55.7895070Z verifier/test_01_migration.py::test_m1_funds_imported_and_deduped PASSED [  3%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:55.8565285Z verifier/test_01_migration.py::test_m2_donations_amount_timezone_and_period PASSED [  6%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:56.0038192Z verifier/test_01_migration.py::test_m3_duplicates_voids_and_quarantine PASSED [  9%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:56.1109504Z verifier/test_01_migration.py::test_m4_grants_and_payouts_rules PASSED   [ 12%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:56.2487836Z verifier/test_01_migration.py::test_m5_report_literals_and_conservation PASSED [ 15%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:56.6663461Z verifier/test_01_migration.py::test_m6_rerun_is_idempotent PASSED        [ 18%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:56.7753591Z verifier/test_02_contract.py::test_c1_fund_contract_and_errors PASSED    [ 21%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:56.9004936Z verifier/test_02_contract.py::test_c2_donation_create_replay_and_conflict PASSED [ 25%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:57.1711777Z verifier/test_02_contract.py::test_c3_donation_field_validation PASSED   [ 28%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:57.2126667Z verifier/test_02_contract.py::test_c4_unknown_or_inactive_fund_rejected PASSED [ 31%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:57.4126581Z verifier/test_02_contract.py::test_c5_refund_lifecycle_and_caps PASSED   [ 34%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:57.5906557Z verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay PASSED [ 37%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:57.8428740Z verifier/test_02_contract.py::test_c7_list_pagination_and_csv PASSED     [ 40%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:58.0825873Z verifier/test_03_business.py::test_b1_ledger_conservation_and_fund_totals PASSED [ 43%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:58.2459742Z verifier/test_03_business.py::test_b2_refund_cap_across_multiple_partial_refunds PASSED [ 46%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:58.3693801Z verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants PASSED [ 50%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:58.6235301Z verifier/test_03_business.py::test_b4_period_close_snapshot_and_frozen_entries PASSED [ 53%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:58.8102712Z verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums PASSED [ 56%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.4379440Z verifier/test_04_concurrency.py::test_r1_concurrent_same_ref_across_two_processes PASSED [ 59%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.5349153Z verifier/test_04_concurrency.py::test_r2_concurrent_conflicting_payloads_one_winner PASSED [ 62%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.6889925Z verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award PASSED [ 65%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.8535301Z verifier/test_04_concurrency.py::test_r4_concurrent_refunds_never_over_refund PASSED [ 68%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.9468500Z verifier/test_04_concurrency.py::test_r5_concurrent_period_close_single_frozen_snapshot PASSED [ 71%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.9949235Z verifier/test_05_perf.py::test_p1_fund_list_query_budget PASSED          [ 75%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:00.1678398Z verifier/test_05_perf.py::test_p2_donation_page_query_budget_and_refund_totals PASSED [ 78%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:00.1721234Z verifier/test_06_guards.py::test_g1_legacy_fixtures_untouched PASSED     [ 81%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:00.2182626Z verifier/test_06_guards.py::test_g2_real_postgresql_not_a_substitute_engine PASSED [ 84%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:00.2923938Z verifier/test_06_guards.py::test_g3_unique_and_foreign_key_constraints_present PASSED [ 87%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:00.4344329Z verifier/test_07_bounds.py::test_e1_csv_date_bounds_extremes_are_safe PASSED [ 90%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:00.6350205Z verifier/test_07_bounds.py::test_e2_amount_and_page_upper_bounds_are_json_422 PASSED [ 93%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:00.8012503Z verifier/test_07_bounds.py::test_e3_bigint_max_and_cumulative_overflow_are_consistent PASSED [ 96%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:01.2637465Z verifier/test_07_bounds.py::test_e4_api_extreme_timestamps_are_422_json_not_500 PASSED [100%]
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:01.2638124Z 
+verifier-alt-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:01.2638328Z ============================== 32 passed in 7.44s ==============================
+verifier-alt-ref	Post Setup Python 3.12	﻿2026-12-29T18:35:01.3189433Z Post job cleanup.
+verifier-alt-ref	Post Setup Python 3.12	2026-12-29T18:35:01.4539134Z (node:3645) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+verifier-alt-ref	Post Setup Python 3.12	2026-12-29T18:35:01.4540183Z (Use `node --trace-deprecation ...` to show where the warning was created)
+verifier-alt-ref	Post Checkout alt-ref	﻿2026-12-29T18:35:01.4705092Z Post job cleanup.
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.5760199Z [command]/usr/bin/git version
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.5816660Z git version 2.56.1
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.5895780Z Temporarily overriding HOME='/home/runner/work/_temp/0089552c-e623-4496-b6ab-03f416f27f65' before making global git config changes
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.5897260Z Adding repository directory to the temporary git global config as a safe directory
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.5902388Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.5962168Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.6012295Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.6463467Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.6505525Z http.https://github.com/.extraheader
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.6523807Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.6580530Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.6934717Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+verifier-alt-ref	Post Checkout alt-ref	2026-12-29T18:35:01.6991671Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+verifier-alt-ref	Stop containers	﻿2026-12-29T18:35:01.7446218Z Print service container logs: fd5aea8adc3d4d3da3b9f0270d8696fd_postgres176_4b17b3
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7451014Z ##[command]/usr/bin/docker logs --details 29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7610389Z  The files belonging to this database system will be owned by user "postgres".
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7611841Z  This user must also own the server process.
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7612520Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7613006Z  The database cluster will be initialized with locale "en_US.utf8".
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7613775Z  The default database encoding has accordingly been set to "UTF8".
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7614519Z  The default text search configuration will be set to "english".
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7615097Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7615415Z  Data page checksums are disabled.
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7615827Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7616342Z  fixing permissions on existing directory /var/lib/postgresql/data ... ok
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7617015Z  creating subdirectories ... ok
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7617611Z  selecting dynamic shared memory implementation ... posix
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7618209Z  selecting default "max_connections" ... 100
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7618725Z  selecting default "shared_buffers" ... 128MB
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7619230Z  selecting default time zone ... Etc/UTC
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7619726Z  creating configuration files ... ok
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7620178Z  running bootstrap script ... ok
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7620560Z  performing post-bootstrap initialization ... ok
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7620888Z  syncing data to disk ... ok
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7621110Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7621267Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7621493Z  Success. You can now start the database server using:
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7621793Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7622235Z      pg_ctl -D /var/lib/postgresql/data -l logfile start
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7624220Z  initdb: warning: enabling "trust" authentication for local connections
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7624964Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7625982Z  2026-12-29 18:34:39.393 UTC [1] LOG:  starting PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7626752Z  2026-12-29 18:34:39.394 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7627225Z  2026-12-29 18:34:39.394 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7627758Z  2026-12-29 18:34:39.395 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7628332Z  2026-12-29 18:34:39.398 UTC [65] LOG:  database system was shut down at 2026-12-29 18:34:39 UTC
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7628850Z  2026-12-29 18:34:39.402 UTC [1] LOG:  database system is ready to accept connections
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7629326Z  2026-12-29 18:34:54.153 UTC [63] LOG:  checkpoint starting: immediate force wait
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7630434Z  2026-12-29 18:34:54.157 UTC [63] LOG:  checkpoint complete: wrote 4 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.005 s; sync files=3, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1915DB8, redo lsn=0/1915D60
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7631435Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7642410Z  waiting for server to start....2026-12-29 18:34:39.081 UTC [49] LOG:  starting PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7644100Z  2026-12-29 18:34:39.082 UTC [49] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7645073Z  2026-12-29 18:34:39.085 UTC [52] LOG:  database system was shut down at 2026-12-29 18:34:38 UTC
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7645937Z  2026-12-29 18:34:39.089 UTC [49] LOG:  database system is ready to accept connections
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7646565Z   done
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7646847Z  server started
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7647158Z  CREATE DATABASE
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7647887Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7648143Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7648611Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7649250Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7649910Z  waiting for server to shut down...2026-12-29 18:34:39.271 UTC [49] LOG:  received fast shutdown request
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7651295Z  .2026-12-29 18:34:39.271 UTC [49] LOG:  aborting any active transactions
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7651955Z  2026-12-29 18:34:39.274 UTC [49] LOG:  background worker "logical replication launcher" (PID 55) exited with exit code 1
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7652759Z  2026-12-29 18:34:39.274 UTC [50] LOG:  shutting down
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7653208Z  2026-12-29 18:34:39.275 UTC [50] LOG:  checkpoint starting: shutdown immediate
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7654349Z  2026-12-29 18:34:39.291 UTC [50] LOG:  checkpoint complete: wrote 925 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.013 s, sync=0.003 s, total=0.017 s; sync files=301, longest=0.001 s, average=0.001 s; distance=4256 kB, estimate=4256 kB; lsn=0/1915968, redo lsn=0/1915968
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7655443Z  2026-12-29 18:34:39.299 UTC [49] LOG:  database system is shut down
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7655776Z   done
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7655954Z  server stopped
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7656158Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7656394Z  PostgreSQL init process complete; ready for start up.
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7656721Z  
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7663782Z Stop and remove container: fd5aea8adc3d4d3da3b9f0270d8696fd_postgres176_4b17b3
+verifier-alt-ref	Stop containers	2026-12-29T18:35:01.7668986Z ##[command]/usr/bin/docker rm --force 29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a
+verifier-alt-ref	Stop containers	2026-12-29T18:35:02.1293207Z 29f7bcf8a22b67c5ab9cb77b4a22eb9f3260a67c60f766f50f7ee323531f942a
+verifier-alt-ref	Stop containers	2026-12-29T18:35:02.1327135Z Remove container network: github_network_8f21759aac3c4291b15ec5a775a80f75
+verifier-alt-ref	Stop containers	2026-12-29T18:35:02.1331596Z ##[command]/usr/bin/docker network rm github_network_8f21759aac3c4291b15ec5a775a80f75
+verifier-alt-ref	Stop containers	2026-12-29T18:35:02.2213004Z github_network_8f21759aac3c4291b15ec5a775a80f75
+verifier-alt-ref	Complete job	﻿2026-12-29T18:35:02.2303223Z Cleaning up orphan processes
+verifier-alt-ref	Complete job	2026-12-29T18:35:02.2725210Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

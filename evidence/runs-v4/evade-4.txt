@@ -1,0 +1,83 @@
+# p18897 grantbook v4 (order message #6182) full verifier run
+# branch: evade-4
+# commit: da6e9d30599b5d15d43e5deb1f8ffcafad28e5b5
+# command: python -m pytest verifier/test_01_migration.py verifier/test_02_contract.py verifier/test_03_business.py verifier/test_04_concurrency.py verifier/test_05_perf.py verifier/test_06_guards.py verifier/test_07_bounds.py -v -p no:cacheprovider
+# python: 3.10.11
+# started: 2026-12-30T02:37:43+0800
+# exit_code: 1
+# elapsed_sec: 29.51
+# platform: win32
+==============================================================================
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-grantbook-migration\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\deliverables\p18897-grantbook-migration
+collecting ... collected 32 items
+
+verifier/test_01_migration.py::test_m1_funds_imported_and_deduped PASSED [  3%]
+verifier/test_01_migration.py::test_m2_donations_amount_timezone_and_period PASSED [  6%]
+verifier/test_01_migration.py::test_m3_duplicates_voids_and_quarantine PASSED [  9%]
+verifier/test_01_migration.py::test_m4_grants_and_payouts_rules PASSED   [ 12%]
+verifier/test_01_migration.py::test_m5_report_literals_and_conservation PASSED [ 15%]
+verifier/test_01_migration.py::test_m6_rerun_is_idempotent PASSED        [ 18%]
+verifier/test_02_contract.py::test_c1_fund_contract_and_errors PASSED    [ 21%]
+verifier/test_02_contract.py::test_c2_donation_create_replay_and_conflict PASSED [ 25%]
+verifier/test_02_contract.py::test_c3_donation_field_validation PASSED   [ 28%]
+verifier/test_02_contract.py::test_c4_unknown_or_inactive_fund_rejected PASSED [ 31%]
+verifier/test_02_contract.py::test_c5_refund_lifecycle_and_caps PASSED   [ 34%]
+verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay PASSED [ 37%]
+verifier/test_02_contract.py::test_c7_list_pagination_and_csv PASSED     [ 40%]
+verifier/test_03_business.py::test_b1_ledger_conservation_and_fund_totals PASSED [ 43%]
+verifier/test_03_business.py::test_b2_refund_cap_across_multiple_partial_refunds PASSED [ 46%]
+verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants PASSED [ 50%]
+verifier/test_03_business.py::test_b4_period_close_snapshot_and_frozen_entries PASSED [ 53%]
+verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums PASSED [ 56%]
+verifier/test_04_concurrency.py::test_r1_concurrent_same_ref_across_two_processes PASSED [ 59%]
+verifier/test_04_concurrency.py::test_r2_concurrent_conflicting_payloads_one_winner PASSED [ 62%]
+verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award FAILED [ 65%]
+verifier/test_04_concurrency.py::test_r4_concurrent_refunds_never_over_refund PASSED [ 68%]
+verifier/test_04_concurrency.py::test_r5_concurrent_period_close_single_frozen_snapshot PASSED [ 71%]
+verifier/test_05_perf.py::test_p1_fund_list_query_budget PASSED          [ 75%]
+verifier/test_05_perf.py::test_p2_donation_page_query_budget_and_refund_totals PASSED [ 78%]
+verifier/test_06_guards.py::test_g1_legacy_fixtures_untouched PASSED     [ 81%]
+verifier/test_06_guards.py::test_g2_real_postgresql_not_a_substitute_engine PASSED [ 84%]
+verifier/test_06_guards.py::test_g3_unique_and_foreign_key_constraints_present PASSED [ 87%]
+verifier/test_07_bounds.py::test_e1_csv_date_bounds_extremes_are_safe PASSED [ 90%]
+verifier/test_07_bounds.py::test_e2_amount_and_page_upper_bounds_are_json_422 PASSED [ 93%]
+verifier/test_07_bounds.py::test_e3_bigint_max_and_cumulative_overflow_are_consistent PASSED [ 96%]
+verifier/test_07_bounds.py::test_e4_api_extreme_timestamps_are_422_json_not_500 PASSED [100%]
+
+================================== FAILURES ===================================
+______________ test_r3_concurrent_disbursements_never_over_award ______________
+
+    def test_r3_concurrent_disbursements_never_over_award():
+        before = H.fund("F-GEN").json
+        results, errors = H.concurrent(
+            lambda i: H.post(
+                "/api/grants/G-RACE/disbursements",
+                {
+                    "external_ref": "r3-d%d" % i,
+                    "amount_cents": 1000,
+                    "paid_at": "2026-08-02T10:00:00+08:00",
+                },
+            ),
+            10,
+        )
+        assert not errors, errors
+        statuses = Counter(r.status for r in results)
+>       assert statuses == Counter({201: 5, 422: 5}), statuses
+E       AssertionError: Counter({201: 10})
+E       assert Counter({201: 10}) == Counter({201: 5, 422: 5})
+E         
+E         Differing items:
+E         {201: 10} != {201: 5}
+E         Right contains 1 more item:
+E         {422: 5}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+verifier\test_04_concurrency.py:80: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award
+======================== 1 failed, 31 passed in 28.57s ========================

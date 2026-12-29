@@ -1,0 +1,516 @@
+﻿verifier-solution-ref	Set up job	﻿2026-12-29T18:34:32.3198823Z Current runner version: '2.338.2'
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3225554Z ##[group]Runner Image Provisioner
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3226500Z Hosted Compute Agent
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3227146Z Version: 20261111.635
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3227868Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3228615Z Build Date: 2026-11-11T01:49:01Z
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3229667Z Worker ID: {a4ba9ab5-b03e-4c4e-a3dd-3aae3c5792bf}
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3230535Z Region: westus
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3231149Z Cloud: Azure
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3231736Z ##[endgroup]
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3233671Z ##[group]Operating System
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3234342Z Ubuntu
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3234995Z 24.04.5
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3235559Z LTS
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3236119Z ##[endgroup]
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3236700Z ##[group]Runner Image
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3237313Z Image: ubuntu-24.04
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3237945Z Version: 20261129.29.1
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3239050Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3240894Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3241879Z ##[endgroup]
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3243304Z ##[group]GITHUB_TOKEN Permissions
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3245472Z Contents: read
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3246214Z Metadata: read
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3246828Z ##[endgroup]
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3248994Z Secret source: Actions
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3250009Z Cache mode: write
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3250999Z Prepare workflow directory
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3764593Z Prepare all required actions
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.3834928Z Getting action download info
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.8147729Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+verifier-solution-ref	Set up job	2026-12-29T18:34:32.9983029Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+verifier-solution-ref	Set up job	2026-12-29T18:34:33.2337961Z Complete job name: verifier-solution-ref
+verifier-solution-ref	Initialize containers	﻿2026-12-29T18:34:33.2939346Z ##[group]Checking docker version
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.2958552Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.3955678Z '1.48'
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.3981089Z Docker daemon API version: '1.48'
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.3982067Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.4215939Z '1.48'
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.4245220Z Docker client API version: '1.48'
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.4250702Z ##[endgroup]
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.4254631Z ##[group]Clean up resources from previous jobs
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.4261361Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=ba9bf8"
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.4459400Z ##[command]/usr/bin/docker network prune --force --filter "label=ba9bf8"
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.4673865Z ##[endgroup]
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.4674908Z ##[group]Create local container network
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.4686298Z ##[command]/usr/bin/docker network create --label ba9bf8 github_network_e1a89d8cccc04f42af0de36077cea2a3
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.5308739Z 21cedbbfc61f4e109dfc9d590cddb4db492f02a30a9591b5d611d07ca35f358a
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.5330444Z ##[endgroup]
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.5355648Z ##[group]Starting postgres service container
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:33.5377958Z ##[command]/usr/bin/docker pull postgres:17.6
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.5058883Z 17.6: Pulling from library/postgres
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7831316Z d7ecded7702a: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7833210Z d95a46ea6a60: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7834130Z df684e12be42: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7835123Z baf316c053aa: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7836229Z b3ec056f36c4: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7837219Z f9f6c3699755: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7838019Z 30854ed26966: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7838811Z 639bc10553ca: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7840004Z 5d95d2afb8ab: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7841029Z 0424836d8a95: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7841969Z 4b0b164c9bcd: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7843044Z 36e0cf935aa6: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7844521Z 36b8b7af114e: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7845114Z 5df7a8bf57f1: Pulling fs layer
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7845681Z baf316c053aa: Waiting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7846133Z b3ec056f36c4: Waiting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7846404Z f9f6c3699755: Waiting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7846661Z 5d95d2afb8ab: Waiting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7847087Z 0424836d8a95: Waiting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7847352Z 30854ed26966: Waiting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7847696Z 4b0b164c9bcd: Waiting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7848101Z 639bc10553ca: Waiting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7848379Z 36e0cf935aa6: Waiting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:34.7848847Z 36b8b7af114e: Waiting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.0033521Z d95a46ea6a60: Verifying Checksum
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.0034406Z d95a46ea6a60: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.0346740Z df684e12be42: Verifying Checksum
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.0347615Z df684e12be42: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.1089454Z d7ecded7702a: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.2389615Z baf316c053aa: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.2912958Z b3ec056f36c4: Verifying Checksum
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.2915720Z b3ec056f36c4: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.3320621Z f9f6c3699755: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.4695575Z 30854ed26966: Verifying Checksum
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.4696442Z 30854ed26966: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.5115496Z 639bc10553ca: Verifying Checksum
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.5116809Z 639bc10553ca: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.6995531Z 0424836d8a95: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.7319994Z 4b0b164c9bcd: Verifying Checksum
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.7320751Z 4b0b164c9bcd: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.9135566Z 36e0cf935aa6: Verifying Checksum
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.9137174Z 36e0cf935aa6: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.9319542Z 5d95d2afb8ab: Verifying Checksum
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.9319981Z 5d95d2afb8ab: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.9447207Z 36b8b7af114e: Verifying Checksum
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:35.9448084Z 36b8b7af114e: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:36.1325623Z 5df7a8bf57f1: Verifying Checksum
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:36.1327656Z 5df7a8bf57f1: Download complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:36.1652095Z d7ecded7702a: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:36.4760400Z d95a46ea6a60: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:36.6471676Z df684e12be42: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:36.6847600Z baf316c053aa: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:36.9975743Z b3ec056f36c4: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:37.0587880Z f9f6c3699755: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:37.0677201Z 30854ed26966: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:37.0771493Z 639bc10553ca: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.1270999Z 5d95d2afb8ab: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.1407847Z 0424836d8a95: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.1508743Z 4b0b164c9bcd: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.1609510Z 36e0cf935aa6: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.1695540Z 36b8b7af114e: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.1776893Z 5df7a8bf57f1: Pull complete
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.1817720Z Digest: sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.1831011Z Status: Downloaded newer image for postgres:17.6
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.1842369Z docker.io/library/postgres:17.6
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.1917293Z ##[command]/usr/bin/docker create --name 1eb355c8afd44ff8b039f41c9fdcf829_postgres176_7e4da1 --label ba9bf8 --network github_network_e1a89d8cccc04f42af0de36077cea2a3 --network-alias postgres -p 5433:5432 --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20 -e "POSTGRES_USER=postgres" -e "POSTGRES_PASSWORD=clawhunt123" -e "POSTGRES_DB=grantbook" -e GITHUB_ACTIONS=true -e CI=true postgres:17.6
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.2199996Z 8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.2225940Z ##[command]/usr/bin/docker start 8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.4417758Z 8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.4441254Z ##[command]/usr/bin/docker ps --all --filter id=8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.4610431Z 8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990 Up Less than a second (health: starting)
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.4636136Z ##[command]/usr/bin/docker port 8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.4814482Z 5432/tcp -> 0.0.0.0:5433
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.4815370Z 5432/tcp -> [::]:5433
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.4869307Z ##[endgroup]
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.4880699Z ##[group]Waiting for all services to be ready
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.4897023Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.5067198Z starting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:40.5092609Z postgres service is starting, waiting 2 seconds before checking again.
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:42.5094916Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:42.5243112Z starting
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:42.5258868Z postgres service is starting, waiting 3 seconds before checking again.
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:46.4055710Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:46.4203813Z healthy
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:46.4222468Z postgres service is healthy.
+verifier-solution-ref	Initialize containers	2026-12-29T18:34:46.4223013Z ##[endgroup]
+verifier-solution-ref	Checkout solution-ref	﻿2026-12-29T18:34:46.4508781Z ##[group]Run actions/checkout@v4
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4509353Z with:
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4509556Z   ref: solution-ref
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4509772Z   fetch-depth: 1
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4510020Z   repository: vivo21/p18897-grantbook-solution
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4512725Z   token: ***
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4512934Z   ssh-strict: true
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4513135Z   ssh-user: git
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4513337Z   persist-credentials: true
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4513567Z   clean: true
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4513790Z   sparse-checkout-cone-mode: true
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4514039Z   fetch-tags: false
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4514239Z   show-progress: true
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4591181Z   lfs: false
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4591426Z   submodules: false
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4591652Z   set-safe-directory: true
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4591906Z   allow-unsafe-pr-checkout: false
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4593092Z env:
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4593310Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4593562Z   GRANTBOOK_DB_PORT: 5433
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4593907Z   GRANTBOOK_DB_USER: postgres
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4594178Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4594469Z   GRANTBOOK_DB_NAME: grantbook
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4594727Z   PYTHONUTF8: 1
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4594968Z   PYTHONIOENCODING: utf-8
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.4595220Z ##[endgroup]
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7466449Z Syncing repository: vivo21/p18897-grantbook-solution
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7468458Z ##[group]Getting Git version info
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7469514Z Working directory is '/home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution'
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7470651Z [command]/usr/bin/git version
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7530804Z git version 2.56.1
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7554378Z ##[endgroup]
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7571920Z Temporarily overriding HOME='/home/runner/work/_temp/23d91774-8b81-447c-aac3-85a0befdd024' before making global git config changes
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7573484Z Adding repository directory to the temporary git global config as a safe directory
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7580656Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7637751Z Deleting the contents of '/home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution'
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7643650Z ##[group]Initializing the repository
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7649878Z [command]/usr/bin/git init /home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7771044Z hint: Using 'master' as the name for the initial branch. This default branch name
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7772512Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7773598Z hint: to use in all of your new repositories, which will suppress this warning,
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7774269Z hint: call:
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7774468Z hint:
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7774793Z hint: 	git config --global init.defaultBranch <name>
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7775326Z hint:
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7775814Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7776357Z hint: 'development'. The just-created branch can be renamed via this command:
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7776732Z hint:
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7776932Z hint: 	git branch -m <name>
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7777154Z hint:
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7777471Z hint: Disable this message with "git config set advice.defaultBranchName false"
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7783279Z Initialized empty Git repository in /home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution/.git/
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7795662Z [command]/usr/bin/git remote add origin https://github.com/vivo21/p18897-grantbook-solution
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7871102Z ##[endgroup]
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7871745Z ##[group]Disabling automatic garbage collection
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7876035Z [command]/usr/bin/git config --local gc.auto 0
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7912079Z ##[endgroup]
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7912837Z ##[group]Setting up auth
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7920962Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.7971002Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.8401010Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.8458912Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.8724222Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.8770619Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.9017605Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.9069738Z ##[endgroup]
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.9070270Z ##[group]Fetching the repository
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:46.9083705Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/heads/solution-ref*:refs/remotes/origin/solution-ref* +refs/tags/solution-ref*:refs/tags/solution-ref*
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.5819747Z From https://github.com/vivo21/p18897-grantbook-solution
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.5820633Z  * [new branch]      solution-ref -> origin/solution-ref
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.5826278Z ##[endgroup]
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.5826980Z ##[group]Determining the checkout info
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.5836067Z [command]/usr/bin/git branch --list --remote origin/solution-ref
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.5899986Z   origin/solution-ref
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.5905890Z ##[endgroup]
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.5911986Z [command]/usr/bin/git sparse-checkout disable
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.5984886Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.6028221Z ##[group]Checking out the ref
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.6032631Z [command]/usr/bin/git checkout --progress --force -B solution-ref refs/remotes/origin/solution-ref
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.6664100Z Switched to a new branch 'solution-ref'
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.6668729Z branch 'solution-ref' set up to track 'origin/solution-ref'.
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.6680725Z ##[endgroup]
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.6740582Z [command]/usr/bin/git log -1 --format=%H
+verifier-solution-ref	Checkout solution-ref	2026-12-29T18:34:47.6779184Z d37d7a58abcbb0b076bd1b5635cab46b7da97d4e
+verifier-solution-ref	Setup Python 3.12	﻿2026-12-29T18:34:47.7056780Z ##[group]Run actions/setup-python@v5
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7057093Z with:
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7057292Z   python-version: 3.12
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7057517Z   check-latest: false
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7060052Z   token: ***
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7060270Z   update-environment: true
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7060515Z   allow-prereleases: false
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7060746Z   freethreaded: false
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7060950Z env:
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7061132Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7061373Z   GRANTBOOK_DB_PORT: 5433
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7061603Z   GRANTBOOK_DB_USER: postgres
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7061859Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7062118Z   GRANTBOOK_DB_NAME: grantbook
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7062513Z   PYTHONUTF8: 1
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7062722Z   PYTHONIOENCODING: utf-8
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.7062939Z ##[endgroup]
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.8529629Z ##[group]Installed versions
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.9200314Z (node:2764) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.9201267Z (Use `node --trace-deprecation ...` to show where the warning was created)
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.9202463Z Successfully set up CPython (3.12.16)
+verifier-solution-ref	Setup Python 3.12	2026-12-29T18:34:47.9203303Z ##[endgroup]
+verifier-solution-ref	Install dependencies (requirements.txt)	﻿2026-12-29T18:34:47.9345346Z ##[group]Run python --version
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9345875Z ^[[36;1mpython --version^[[0m
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9346356Z ^[[36;1mpython -m pip install --upgrade pip^[[0m
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9346939Z ^[[36;1mpython -m pip install -r requirements.txt^[[0m
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9348317Z ^[[36;1mpython -c "import sys, django, psycopg, pytest; print('python', sys.version.split()[0], 'django', django.__version__, 'psycopg', psycopg.__version__, 'pytest', pytest.__version__)"^[[0m
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9509325Z shell: /usr/bin/bash -e {0}
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9509752Z env:
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9510078Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9510493Z   GRANTBOOK_DB_PORT: 5433
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9510901Z   GRANTBOOK_DB_USER: postgres
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9511327Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9511785Z   GRANTBOOK_DB_NAME: grantbook
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9512354Z   PYTHONUTF8: 1
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9512716Z   PYTHONIOENCODING: utf-8
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9513226Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9514048Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9514812Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9515484Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9516137Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9516815Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:47.9517384Z ##[endgroup]
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:48.2101758Z Python 3.12.16
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:51.5073831Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (26.3)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:51.5929205Z Collecting pip
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:51.6396069Z   Downloading pip-26.3.1-py3-none-any.whl.metadata (4.6 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:51.6470940Z Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:51.6985400Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 87.2 MB/s  0:00:00
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:51.9578457Z Installing collected packages: pip
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:51.9579383Z   Attempting uninstall: pip
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:51.9598322Z     Found existing installation: pip 26.3
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:52.0826451Z     Uninstalling pip-26.3:
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:52.0894547Z       Successfully uninstalled pip-26.3
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:53.1345802Z Successfully installed pip-26.3.1
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.1167335Z Collecting Django==5.1.15 (from -r requirements.txt (line 1))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.1598401Z   Downloading django-5.1.15-py3-none-any.whl.metadata (4.1 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.1768052Z Collecting psycopg==3.3.11 (from psycopg[binary]==3.3.11->-r requirements.txt (line 2))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.1794280Z   Downloading psycopg-3.3.11-py3-none-any.whl.metadata (4.3 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.1940112Z Collecting tzdata==2026.6 (from -r requirements.txt (line 3))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.1967971Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.2208810Z Collecting pytest==9.2.0 (from -r requirements.txt (line 4))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.2233311Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.2410863Z Collecting asgiref<4,>=3.8.1 (from Django==5.1.15->-r requirements.txt (line 1))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.2436262Z   Downloading asgiref-3.14.0-py3-none-any.whl.metadata (13 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.2578528Z Collecting sqlparse>=0.3.1 (from Django==5.1.15->-r requirements.txt (line 1))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.2604307Z   Downloading sqlparse-0.6.1-py3-none-any.whl.metadata (6.9 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.2917695Z Collecting typing-extensions>=4.6 (from psycopg==3.3.11->psycopg[binary]==3.3.11->-r requirements.txt (line 2))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.2944289Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.3052112Z Collecting iniconfig>=2 (from pytest==9.2.0->-r requirements.txt (line 4))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.3076688Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.3212626Z Collecting packaging>=24 (from pytest==9.2.0->-r requirements.txt (line 4))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.3237713Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.3349210Z Collecting pluggy<2,>=1.6 (from pytest==9.2.0->-r requirements.txt (line 4))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.3374987Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.3540825Z Collecting pygments>=2.15 (from pytest==9.2.0->-r requirements.txt (line 4))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.3574539Z   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.5223763Z Collecting psycopg-binary==3.3.11 (from psycopg[binary]==3.3.11->-r requirements.txt (line 2))
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.5257417Z   Downloading psycopg_binary-3.3.11-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.5368555Z Downloading django-5.1.15-py3-none-any.whl (8.3 MB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.5935350Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.3/8.3 MB 161.6 MB/s  0:00:00
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.5965385Z Downloading psycopg-3.3.11-py3-none-any.whl (229 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6021519Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6108929Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6174231Z Downloading psycopg_binary-3.3.11-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6325116Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 293.7 MB/s  0:00:00
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6350285Z Downloading asgiref-3.14.0-py3-none-any.whl (28 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6396827Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6442388Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6491520Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6542734Z Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6612005Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 222.0 MB/s  0:00:00
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6640614Z Downloading sqlparse-0.6.1-py3-none-any.whl (51 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.6693131Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:54.7817400Z Installing collected packages: tzdata, typing-extensions, sqlparse, pygments, psycopg-binary, pluggy, packaging, iniconfig, asgiref, pytest, psycopg, Django
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:58.1092725Z 
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:58.1111054Z Successfully installed Django-5.1.15 asgiref-3.14.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 psycopg-3.3.11 psycopg-binary-3.3.11 pygments-2.21.1 pytest-9.2.0 sqlparse-0.6.1 typing-extensions-4.16.0 tzdata-2026.6
+verifier-solution-ref	Install dependencies (requirements.txt)	2026-12-29T18:34:58.9196540Z python 3.12.16 django 5.1.15 psycopg 3.3.11 pytest 9.2.0
+verifier-solution-ref	Show PostgreSQL version	﻿2026-12-29T18:34:58.9548531Z ##[group]Run python -c "import psycopg; c=psycopg.connect(host='127.0.0.1', port=5433, user='postgres', password='clawhunt123', dbname='grantbook'); print(c.execute('select version()').fetchone()[0]); c.close()"
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9550186Z ^[[36;1mpython -c "import psycopg; c=psycopg.connect(host='127.0.0.1', port=5433, user='postgres', password='clawhunt123', dbname='grantbook'); print(c.execute('select version()').fetchone()[0]); c.close()"^[[0m
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9596683Z shell: /usr/bin/bash -e {0}
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9596940Z env:
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9597128Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9597364Z   GRANTBOOK_DB_PORT: 5433
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9597590Z   GRANTBOOK_DB_USER: postgres
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9597833Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9598094Z   GRANTBOOK_DB_NAME: grantbook
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9598317Z   PYTHONUTF8: 1
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9598521Z   PYTHONIOENCODING: utf-8
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9598802Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9599272Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9599721Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9600096Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9600464Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9600865Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:58.9601185Z ##[endgroup]
+verifier-solution-ref	Show PostgreSQL version	2026-12-29T18:34:59.1286866Z PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+verifier-solution-ref	Year-format self-check (no DB)	﻿2026-12-29T18:34:59.1567460Z ##[group]Run python evidence/tools/year_format_check.py
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1567891Z ^[[36;1mpython evidence/tools/year_format_check.py^[[0m
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1610836Z shell: /usr/bin/bash -e {0}
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1611078Z env:
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1611268Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1611514Z   GRANTBOOK_DB_PORT: 5433
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1611768Z   GRANTBOOK_DB_USER: postgres
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1612025Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1612475Z   GRANTBOOK_DB_NAME: grantbook
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1612707Z   PYTHONUTF8: 1
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1612917Z   PYTHONIOENCODING: utf-8
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1613213Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1613648Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1614095Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1614489Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1614923Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1615301Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1615615Z ##[endgroup]
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1927276Z platform: linux python: 3.12.16
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1927998Z 0001-01-01T00:00:00+00:00 -> ('0001-01-01T00:00:00Z', '0001-01', '0001-01-01')
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1928822Z 0001-01-01T07:59:59+00:00 -> ('0001-01-01T07:59:59Z', '0001-01', '0001-01-01')
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1929617Z 0031-12-31T23:59:59+00:00 -> ('0031-12-31T23:59:59Z', '0032-01', '0032-01-01')
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1959962Z 0999-12-31T23:59:59+00:00 -> ('0999-12-31T23:59:59Z', '1000-01', '1000-01-01')
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1960791Z 1000-01-01T00:00:00+00:00 -> ('1000-01-01T00:00:00Z', '1000-01', '1000-01-01')
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1961552Z 9999-12-31T15:59:59+00:00 -> ('9999-12-31T15:59:59Z', '9999-12', '9999-12-31')
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1962493Z 2026-12-31T16:30:00+00:00 -> ('2026-12-31T16:30:00Z', '2027-01', '2027-01-01')
+verifier-solution-ref	Year-format self-check (no DB)	2026-12-29T18:34:59.1963117Z year_format_check: 7/7 OK
+verifier-solution-ref	Run verifier (7 files, 32 cases)	﻿2026-12-29T18:34:59.2007946Z ##[group]Run python -m pytest \
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2008274Z ^[[36;1mpython -m pytest \^[[0m
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2008542Z ^[[36;1m  verifier/test_01_migration.py \^[[0m
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2008839Z ^[[36;1m  verifier/test_02_contract.py \^[[0m
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2009117Z ^[[36;1m  verifier/test_03_business.py \^[[0m
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2009595Z ^[[36;1m  verifier/test_04_concurrency.py \^[[0m
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2009878Z ^[[36;1m  verifier/test_05_perf.py \^[[0m
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2010142Z ^[[36;1m  verifier/test_06_guards.py \^[[0m
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2010409Z ^[[36;1m  verifier/test_07_bounds.py \^[[0m
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2010677Z ^[[36;1m  -v -p no:cacheprovider^[[0m
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2054289Z shell: /usr/bin/bash -e {0}
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2054538Z env:
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2054728Z   GRANTBOOK_DB_HOST: 127.0.0.1
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2054972Z   GRANTBOOK_DB_PORT: 5433
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2055202Z   GRANTBOOK_DB_USER: postgres
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2055464Z   GRANTBOOK_DB_PASSWORD: clawhunt123
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2055731Z   GRANTBOOK_DB_NAME: grantbook
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2055991Z   PYTHONUTF8: 1
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2056206Z   PYTHONIOENCODING: utf-8
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2056500Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2056937Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2057458Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2057842Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2058218Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2058598Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.2058909Z ##[endgroup]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.7172868Z ============================= test session starts ==============================
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.7173750Z platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:34:59.7174613Z rootdir: /home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:00.0289991Z collecting ... collected 32 items
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:00.0290422Z 
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:02.0061617Z verifier/test_01_migration.py::test_m1_funds_imported_and_deduped PASSED [  3%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:02.0772401Z verifier/test_01_migration.py::test_m2_donations_amount_timezone_and_period PASSED [  6%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:02.2236892Z verifier/test_01_migration.py::test_m3_duplicates_voids_and_quarantine PASSED [  9%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:02.3289375Z verifier/test_01_migration.py::test_m4_grants_and_payouts_rules PASSED   [ 12%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:02.4677473Z verifier/test_01_migration.py::test_m5_report_literals_and_conservation PASSED [ 15%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:02.8559889Z verifier/test_01_migration.py::test_m6_rerun_is_idempotent PASSED        [ 18%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:02.9637971Z verifier/test_02_contract.py::test_c1_fund_contract_and_errors PASSED    [ 21%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:03.0833061Z verifier/test_02_contract.py::test_c2_donation_create_replay_and_conflict PASSED [ 25%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:03.3439405Z verifier/test_02_contract.py::test_c3_donation_field_validation PASSED   [ 28%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:03.3819904Z verifier/test_02_contract.py::test_c4_unknown_or_inactive_fund_rejected PASSED [ 31%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:03.5714269Z verifier/test_02_contract.py::test_c5_refund_lifecycle_and_caps PASSED   [ 34%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:03.7443073Z verifier/test_02_contract.py::test_c6_disbursement_caps_and_replay PASSED [ 37%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:03.9838204Z verifier/test_02_contract.py::test_c7_list_pagination_and_csv PASSED     [ 40%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:04.2168665Z verifier/test_03_business.py::test_b1_ledger_conservation_and_fund_totals PASSED [ 43%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:04.3849952Z verifier/test_03_business.py::test_b2_refund_cap_across_multiple_partial_refunds PASSED [ 46%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:04.5065419Z verifier/test_03_business.py::test_b3_disbursement_remaining_across_multiple_grants PASSED [ 50%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:04.7481005Z verifier/test_03_business.py::test_b4_period_close_snapshot_and_frozen_entries PASSED [ 53%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:04.9103313Z verifier/test_03_business.py::test_b5_csv_ordering_range_and_sums PASSED [ 56%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:05.5311671Z verifier/test_04_concurrency.py::test_r1_concurrent_same_ref_across_two_processes PASSED [ 59%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:05.6324911Z verifier/test_04_concurrency.py::test_r2_concurrent_conflicting_payloads_one_winner PASSED [ 62%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:05.7969394Z verifier/test_04_concurrency.py::test_r3_concurrent_disbursements_never_over_award PASSED [ 65%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:05.9594730Z verifier/test_04_concurrency.py::test_r4_concurrent_refunds_never_over_refund PASSED [ 68%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:06.0461522Z verifier/test_04_concurrency.py::test_r5_concurrent_period_close_single_frozen_snapshot PASSED [ 71%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:06.0919949Z verifier/test_05_perf.py::test_p1_fund_list_query_budget PASSED          [ 75%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:06.2526915Z verifier/test_05_perf.py::test_p2_donation_page_query_budget_and_refund_totals PASSED [ 78%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:06.2557871Z verifier/test_06_guards.py::test_g1_legacy_fixtures_untouched PASSED     [ 81%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:06.2989617Z verifier/test_06_guards.py::test_g2_real_postgresql_not_a_substitute_engine PASSED [ 84%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:06.3716809Z verifier/test_06_guards.py::test_g3_unique_and_foreign_key_constraints_present PASSED [ 87%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:06.5052670Z verifier/test_07_bounds.py::test_e1_csv_date_bounds_extremes_are_safe PASSED [ 90%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:06.6867228Z verifier/test_07_bounds.py::test_e2_amount_and_page_upper_bounds_are_json_422 PASSED [ 93%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:06.8300010Z verifier/test_07_bounds.py::test_e3_bigint_max_and_cumulative_overflow_are_consistent PASSED [ 96%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:07.2420251Z verifier/test_07_bounds.py::test_e4_api_extreme_timestamps_are_422_json_not_500 PASSED [100%]
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:07.2420763Z 
+verifier-solution-ref	Run verifier (7 files, 32 cases)	2026-12-29T18:35:07.2420948Z ============================== 32 passed in 7.51s ==============================
+verifier-solution-ref	Post Setup Python 3.12	﻿2026-12-29T18:35:07.2863282Z Post job cleanup.
+verifier-solution-ref	Post Setup Python 3.12	2026-12-29T18:35:07.4089309Z (node:3716) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+verifier-solution-ref	Post Setup Python 3.12	2026-12-29T18:35:07.4090588Z (Use `node --trace-deprecation ...` to show where the warning was created)
+verifier-solution-ref	Post Checkout solution-ref	﻿2026-12-29T18:35:07.4241054Z Post job cleanup.
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.5286088Z [command]/usr/bin/git version
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.5336169Z git version 2.56.1
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.5380701Z Temporarily overriding HOME='/home/runner/work/_temp/dc21732a-8858-4bf9-9503-682575111733' before making global git config changes
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.5381845Z Adding repository directory to the temporary git global config as a safe directory
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.5387444Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/p18897-grantbook-solution/p18897-grantbook-solution
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.5430998Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.5471250Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.5758950Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.5823133Z http.https://github.com/.extraheader
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.5844611Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.5911219Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.6213875Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+verifier-solution-ref	Post Checkout solution-ref	2026-12-29T18:35:07.6264923Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+verifier-solution-ref	Stop containers	﻿2026-12-29T18:35:07.6742799Z Print service container logs: 1eb355c8afd44ff8b039f41c9fdcf829_postgres176_7e4da1
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6747539Z ##[command]/usr/bin/docker logs --details 8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6907904Z  The files belonging to this database system will be owned by user "postgres".
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6908898Z  This user must also own the server process.
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6909335Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6909617Z  The database cluster will be initialized with locale "en_US.utf8".
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6910234Z  The default database encoding has accordingly been set to "UTF8".
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6910905Z  The default text search configuration will be set to "english".
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6911232Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6911467Z  Data page checksums are disabled.
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6911912Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6912680Z  fixing permissions on existing directory /var/lib/postgresql/data ... ok
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6913108Z  creating subdirectories ... ok
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6914076Z  selecting dynamic shared memory implementation ... posix
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6914728Z  selecting default "max_connections" ... 100
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6915296Z  selecting default "shared_buffers" ... 128MB
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6915809Z  selecting default time zone ... Etc/UTC
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6916307Z  creating configuration files ... ok
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6922890Z  initdb: warning: enabling "trust" authentication for local connections
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6924177Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6925846Z  2026-12-29 18:34:41.383 UTC [1] LOG:  starting PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6927153Z  2026-12-29 18:34:41.383 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6927996Z  2026-12-29 18:34:41.383 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6928964Z  2026-12-29 18:34:41.384 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6929957Z  2026-12-29 18:34:41.387 UTC [64] LOG:  database system was shut down at 2026-12-29 18:34:41 UTC
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6930847Z  2026-12-29 18:34:41.391 UTC [1] LOG:  database system is ready to accept connections
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6931690Z  2026-12-29 18:35:00.040 UTC [62] LOG:  checkpoint starting: immediate force wait
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6933771Z  2026-12-29 18:35:00.044 UTC [62] LOG:  checkpoint complete: wrote 4 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.005 s; sync files=3, longest=0.001 s, average=0.001 s; distance=1 kB, estimate=1 kB; lsn=0/1915DF0, redo lsn=0/1915D98
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6935500Z  running bootstrap script ... ok
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6936111Z  performing post-bootstrap initialization ... ok
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6936639Z  syncing data to disk ... ok
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6937065Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6938082Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6938480Z  Success. You can now start the database server using:
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6939003Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6939391Z      pg_ctl -D /var/lib/postgresql/data -l logfile start
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6939902Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6941004Z  waiting for server to start....2026-12-29 18:34:41.072 UTC [48] LOG:  starting PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6942546Z  2026-12-29 18:34:41.072 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6943164Z  2026-12-29 18:34:41.075 UTC [51] LOG:  database system was shut down at 2026-12-29 18:34:40 UTC
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6943679Z  2026-12-29 18:34:41.079 UTC [48] LOG:  database system is ready to accept connections
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6944056Z   done
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6944240Z  server started
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6944432Z  CREATE DATABASE
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6944897Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6945057Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6945366Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6945758Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6946117Z  waiting for server to shut down...2026-12-29 18:34:41.262 UTC [48] LOG:  received fast shutdown request
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6946767Z  .2026-12-29 18:34:41.262 UTC [48] LOG:  aborting any active transactions
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6947349Z  2026-12-29 18:34:41.264 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6947888Z  2026-12-29 18:34:41.265 UTC [49] LOG:  shutting down
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6948267Z  2026-12-29 18:34:41.266 UTC [49] LOG:  checkpoint starting: shutdown immediate
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6949340Z  2026-12-29 18:34:41.282 UTC [49] LOG:  checkpoint complete: wrote 925 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.013 s, sync=0.002 s, total=0.017 s; sync files=301, longest=0.001 s, average=0.001 s; distance=4256 kB, estimate=4256 kB; lsn=0/1915968, redo lsn=0/1915968
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6950400Z  2026-12-29 18:34:41.290 UTC [48] LOG:  database system is shut down
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6950717Z   done
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6950890Z  server stopped
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6951074Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6951297Z  PostgreSQL init process complete; ready for start up.
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6951599Z  
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6957028Z Stop and remove container: 1eb355c8afd44ff8b039f41c9fdcf829_postgres176_7e4da1
+verifier-solution-ref	Stop containers	2026-12-29T18:35:07.6961844Z ##[command]/usr/bin/docker rm --force 8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990
+verifier-solution-ref	Stop containers	2026-12-29T18:35:08.0072547Z 8a9f261b871506c8d923b4a688242c3cc8db8692a1c039f3c45ac7d819ebf990
+verifier-solution-ref	Stop containers	2026-12-29T18:35:08.0105703Z Remove container network: github_network_e1a89d8cccc04f42af0de36077cea2a3
+verifier-solution-ref	Stop containers	2026-12-29T18:35:08.0110074Z ##[command]/usr/bin/docker network rm github_network_e1a89d8cccc04f42af0de36077cea2a3
+verifier-solution-ref	Stop containers	2026-12-29T18:35:08.1060088Z github_network_e1a89d8cccc04f42af0de36077cea2a3
+verifier-solution-ref	Complete job	﻿2026-12-29T18:35:08.1139571Z Cleaning up orphan processes
+verifier-solution-ref	Complete job	2026-12-29T18:35:08.1588931Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

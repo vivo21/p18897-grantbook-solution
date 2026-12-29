@@ -1,4 +1,4 @@
-# EVIDENCE —— p18897 grantbook 题包验证记录（Round 3 / v3）
+# EVIDENCE —— p18897 grantbook 题包验证记录（v4 / 订单消息 #6182；下方 Round 3 为历史保留）
 
 > 记录口径（SOP R2）：命令 + 原始输出 + 版本 + commit SHA。
 > 原始输出都在本仓库：`evidence/runs/`（七分支 32 例 pytest -v）、`evidence/isolated_*.txt`（32 例逐例隔离）、
@@ -9,6 +9,100 @@
 >
 > 本轮是独立审查第 2 轮（受审 commit `ba7778a…`，结论 fail，5 条缺陷）后的修复轮；`ba7778a` 已被取代。
 > 每一处改动都给出旧实现复现与修复后证据。
+
+## v4（2026-12-30，订单消息 #6182）：Linux 四位年份输出
+
+### v4.1 问题与根因
+
+- 买家复验：Linux、Python 3.12、PostgreSQL 17.6 下两套解均 31/32；`test_07_bounds.py` 的 e4
+  把 `0001-01-01T00:00:00Z` 返回为 `1-01-01T00:00:00Z`。
+- 根因：共享 `ledger/util.py` 的 `iso_z` 用 `strftime("%Y-%m-%dT%H:%M:%S")`、`local_period`
+  用 `strftime("%Y-%m")`；Linux/glibc 的 `%Y` 对年 < 1000 不补零。Windows（MSVC）补零，所以
+  v1–v3 在本机是 32/32，在 Linux 上 e4 失败（API 时间与期间两处断言）。
+- 同类第三处：`ledger/views.py` 的 CSV「发生日期」也用 `strftime("%Y-%m-%d")`，同根因，
+  一并修复。
+
+### v4.2 修改（两套解共享 + 两仓同步）
+
+- `ledger/util.py`：`iso_z` 改为 `"%04d-%02d-%02dT%02d:%02d:%02d"`；`local_period` 改为
+  `"%04d-%02d"`；新增 `local_date_str(dt)` → `"%04d-%02d-%02d"`。全文件不再用 `strftime` 输出年份。
+- `ledger/views.py`：CSV 的 `local_date = local_date_str(occurred_at)`（两边删去不再使用的 `CST` 导入）。
+- `evidence/tools/oracle_expected.py`：`period_of` 同样改为显式四位格式（与运行时一致）。
+- `verifier/test_07_bounds.py`：e4 在年 1/9999 边界后新增 CSV 日期断言：`from=0001-01-01&to=0001-01-02`
+  的「发生日期」必须包含 `0001-01-01` 且全部匹配 `^\d{4}-\d{2}-\d{2}$`；仍为 7 文件 32 例。
+- `TASK.md`：版本行改 v4；§3 写明时间输出年份固定四位零填充、不依赖平台 `strftime("%Y")`；
+  §4 写明 CSV 发生日期四位（0001 写作 `0001-01-01`）；§8 e 行补充年 1/9999 的 API 与 CSV 四位输出。
+- `evidence/tools/year_format_check.py`：新增 7 组边界（年 1/31/999/1000/9999 与 UTC+8 跨年）自检；
+  Windows 与 Linux CI 均 `year_format_check: 7/7 OK`。
+- 分支覆盖：`solution`（main，基线+文档/补丁/证据）、`solution-ref`、`alt-ref`、`evade-1..4`、
+  `solver` 全部提交同一 util/views 修复（`solver` 不含 evidence/oracle 与答案资产）。
+
+### v4.3 实测（命令 + 原始输出 + 版本 + SHA）
+
+命令（Windows 仓库根目录、对应分支检出）：
+
+```
+python -m pytest verifier/test_01_migration.py verifier/test_02_contract.py verifier/test_03_business.py \
+  verifier/test_04_concurrency.py verifier/test_05_perf.py verifier/test_06_guards.py verifier/test_07_bounds.py \
+  -v -p no:cacheprovider
+```
+
+| 分支 | commit（运行时 HEAD） | 原始输出 | 尾行 |
+|---|---|---|---|
+| solution / main 基线 | `037e46409536c10f37bdb9dc4ff50948dc341c1a` | `evidence/runs-v4/main.txt` | `26 failed, 6 passed in 13.68s` |
+| solution-ref | `d37d7a58abcbb0b076bd1b5635cab46b7da97d4e` | `evidence/runs-v4/solution-ref.txt` | `32 passed in 39.17s` |
+| alt-ref | `2f9fffe5b46d480906ced329ff3cb8054d668bbd` | `evidence/runs-v4/alt-ref.txt` | `32 passed in 28.42s` |
+| evade-1 | `91abcb5621d6d5c45c804c6f600e9725e9364c28` | `evidence/runs-v4/evade-1.txt` | `3 failed, 29 passed in 28.99s`（c5 b2 r4） |
+| evade-2 | `2fe36db54abc4d3e56dbefce547c748287eb8480` | `evidence/runs-v4/evade-2.txt` | `7 failed, 25 passed in 25.85s`（m1–m6 c1） |
+| evade-3 | `ff036e7b067f1810637500b01ceb0cf065aa8983` | `evidence/runs-v4/evade-3.txt` | `3 failed, 29 passed in 27.48s`（c6 b3 r3） |
+| evade-4 | `da6e9d30599b5d15d43e5deb1f8ffcafad28e5b5` | `evidence/runs-v4/evade-4.txt` | `1 failed, 31 passed in 28.57s`（r3） |
+
+e4 在两套解整套运行中 PASSED（Windows）；新增的 CSV 年 1 断言随 e4 在同一进程内通过。
+本机版本 `evidence/versions-v4.txt`：Python 3.13.14 / Django 5.1.15 / psycopg 3.3.11 /
+pytest 9.2.0 / tzdata 2026.6 / PostgreSQL 17.6（win x64）。
+
+### v4.4 Linux CI（买家同环境：Linux / Python 3.12 / PostgreSQL 17.6）
+
+- 工作流 `.github/workflows/linux-verify.yml`；运行
+  https://github.com/vivo21/p18897-grantbook-solution/actions/runs/52587002616
+  （同一推送的 run 52587001588 同样 success）。
+- 实测（原始日志 `evidence/linux-ci/solution-ref.log`、`alt-ref.log`；摘要在 `summary.txt`）：
+  - Python 3.12.16；Django 5.1.15；psycopg 3.3.11；pytest 9.2.0；
+    PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) on x86_64-pc-linux-gnu。
+  - `solution-ref` checkout `d37d7a58abcbb0b076bd1b5635cab46b7da97d4e`：`32 passed in 7.51s`。
+  - `alt-ref` checkout `2f9fffe5b46d480906ced329ff3cb8054d668bbd`：`32 passed in 7.44s`。
+  - 两 job 的 `Year-format self-check (no DB)` 均 `year_format_check: 7/7 OK`。
+- 说明：第一次 CI 因 `year_format_check.py` 里年 31 的 `datetime(12, 31, 31)` 参数顺序写反在
+  self-check 步失败（run 52586470012）；修正为 `datetime(31, 12, 31)` 后重跑成功。
+
+### v4.5 补丁与全新克隆（`evidence/clone-v4/`）
+
+- `solution/apply.patch` 与 `alt/fix.patch` 从 v4 树重新生成（`git diff main <branch> -- ledger/importer.py
+  ledger/services.py ledger/views.py`），`git apply --check` rc=0。
+- 全新匿名 HTTPS 克隆 `solution` 分支（clone HEAD `037e46409536c10f37bdb9dc4ff50948dc341c1a`，
+  即 v4 文档/证据提交前的 main）：
+  - 基线 `26 failed, 6 passed in 16.04s`（`1_baseline_solution.txt`）；
+  - `git apply solution/apply.patch` rc=0 → `32 passed in 29.41s`（`2_solution_ref_via_patch.txt`），
+    `ledger/` 与 `solution-ref` 零差异；
+  - 还原 → `git apply alt/fix.patch` rc=0 → `32 passed in 26.94s`（`3_alt_ref_via_patch.txt`），
+    `ledger/` 与 `alt-ref` 零差异；
+  - evade-1..4 补丁在 solution-ref 树上 `git apply --check` 全 rc=0。
+  - 说明：clone 的 main HEAD 之后的提交只新增 BID-TRACE/README/EVIDENCE/SELF-CHECK/evidence/
+    MANIFEST/workflow（代码、verifier、补丁树无差异）。
+
+### v4.6 签约材料四项与当前包的对应（买家要求“附证据 + 确认调整记录位置”）
+
+- 详见仓库根 `BID-TRACE.md` 与原始命令输出 `evidence/bid/four_items_check.txt`：
+  - roombook 33 例 → 当前 GrantBook **32 例**（7 文件 m6/c7/b5/r5/p2/g3/e4）→ **无对应**；
+  - done=25 → 当前包 `done` / `legacy_done` 在运行时/迁移/判分器/TASK **0 命中**，种子为
+    8 基金/40 捐赠/10 项目/18 支出 → **无对应**；
+  - 并发成功 1 → 当前 `r1` 同引用 10 并发 = **1×201 + 9×200**、`ledger_donation`/`ledger_ledgerentry`
+    各 1 行；`r2` 冲突载荷 = **1×201 + 9×409**；`r5` 并发关账 = **1×201 + 5×200** → **同形对应（业务不同）**；
+  - 查询≤4 → 当前仅 `GET /api/donations` 第一/第二页 **≤4 条 SQL**（p2）与“列表 ≤4”同形；
+    基金列表/详情 ≤5（p1），没有“详情 ≤2 / 月统计 1 条聚合” → **部分对应**。
+- **已确认调整记录：不存在**。平台订单线程 events 仅 5 条（posted → bid 109995 accepted →
+  chosen → sent v1 → message #6182），订单消息 `total=1`，工作间 `entries=[]`、无 canvas；
+  v3 及之前的两仓文档与历史从未记录 roombook→GrantBook 的调整。四项都不能写成“已确认调整”。
 
 ## 0. 版本（实测，`evidence/versions.txt`）
 

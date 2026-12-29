@@ -1,0 +1,35 @@
+# Linux CI 复测摘要（订单消息 #6182）
+
+- 工作流：`.github/workflows/linux-verify.yml`（name: linux-verify-py312-pg17）
+- Run: https://github.com/vivo21/p18897-grantbook-solution/actions/runs/52587002616
+  （同一推送另触发 run https://github.com/vivo21/p18897-grantbook-solution/actions/runs/52587001588，同样 success）
+- 触发：push 到 solution 分支，head 037e46409536c10f37bdb9dc4ff50948dc341c1a（v4 文档/证据提交前）
+- Runner：ubuntu-24.04 x86_64；Python 3.12.16（actions/setup-python v5）；
+  PostgreSQL 镜像 postgres:17.6；Django 5.1.15 / psycopg 3.3.11 / pytest 9.2.0（requirements.txt 实装）。
+- 原始日志：`solution-ref.log`（job verifier-solution-ref，id 162718370223）与
+  `alt-ref.log`（job verifier-alt-ref，id 162718369492）。
+
+## 关键原始行（从日志提取，去掉 GitHub 时间戳前缀）
+
+### verifier-solution-ref
+- checked out ref: solution-ref -> d37d7a58abcbb0b076bd1b5635cab46b7da97d4e
+- python 3.12.16 django 5.1.15 psycopg 3.3.11 pytest 9.2.0
+- PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+- platform: linux python: 3.12.16
+- year_format_check: 7/7 OK
+- platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+- ============================== 32 passed in 7.51s ==============================
+
+### verifier-alt-ref
+- checked out ref: alt-ref -> 2f9fffe5b46d480906ced329ff3cb8054d668bbd
+- python 3.12.16 django 5.1.15 psycopg 3.3.11 pytest 9.2.0
+- PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+- platform: linux python: 3.12.16
+- year_format_check: 7/7 OK
+- platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+- ============================== 32 passed in 7.44s ==============================
+
+## e4 专项
+e4（test_07_bounds.py::test_e4_api_extreme_timestamps_are_422_json_not_500）在两套解中均为 PASSED，
+原始 pytest -v 行见两个日志文件；e4 断言 `received_at == "0001-01-01T00:00:00Z"`、期间 `0001-01`、
+退款/拨款年 1 边界，并新增年 1 CSV 日期的 `0001-01-01` 四位断言。

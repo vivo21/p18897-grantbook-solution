@@ -1,0 +1,14 @@
+# v4 fresh clone verification (anonymous HTTPS clone of solution branch)
+clone HEAD: 037e46409536c10f37bdb9dc4ff50948dc341c1a
+
+baseline: rc=1 ======================== 26 failed, 6 passed in 16.04s ========================
+git apply solution/apply.patch rc=0 
+solution patch: rc=0 ============================= 32 passed in 29.41s =============================
+diff vs solution-ref ledger after apply (empty=identical): '' rc=0
+git apply alt/fix.patch rc=0 
+alt patch: rc=0 ============================= 32 passed in 26.94s =============================
+diff vs alt-ref ledger after apply (empty=identical): '' rc=0
+git apply --check evidence/evasion/evade-1.patch on solution-ref ledger tree: rc=0 
+git apply --check evidence/evasion/evade-2.patch on solution-ref ledger tree: rc=0 
+git apply --check evidence/evasion/evade-3.patch on solution-ref ledger tree: rc=0 
+git apply --check evidence/evasion/evade-4.patch on solution-ref ledger tree: rc=0 

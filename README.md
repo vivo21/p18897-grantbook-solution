@@ -1,4 +1,4 @@
-【p18897 [客户代发] B5 重构迁移·Django + Postgres·困难·#09884】solution package / 2026-12-29（v3）
+【p18897 [客户代发] B5 重构迁移·Django + Postgres·困难·#09884】solution package / 2026-12-30（v4）
 
 # grantbook —— 社区基金会捐赠与拨款台账（重构迁移题）· solution / 判分包
 
@@ -12,20 +12,20 @@
 API 时间戳可表示范围）。全部数据为合成（SEED=20261225），代码原创，MIT 许可见 `LICENSE`
 （授权覆盖 AI 模型训练与评测并允许改写加工）。
 
-## 仓库与分支（受审快照，Round 3）
+## 仓库与分支（v4 复测快照）
 
 | 分支 | 内容 | commit |
 |---|---|---|
-| `solution`（本仓默认，= 完整题包 + 文档/证据/补丁） | 交付快照；最终 commit SHA 见 `delivery.json` 的 `commit_sha` | 代码基线 `fcc68d2732a1831f9b02c8f032cc78c27526a868` 之后只加文档/证据/补丁/清单 |
-| `solution-ref` | 参考解 A：`select_for_update` 行锁 + 唯一约束兜底 + numeric 聚合（Python int）+ 时间可表示范围校验 | `bd74cd0385c1556453e7eb26d868bbc42e06a385` |
-| `alt-ref` | 参考解 B：`pg_advisory_xact_lock` 事务级咨询锁 + ORM 聚合 + Python 汇总 + 同一份 util | `8cc426b35733d58f5d98a153bc2f3ad1ee33955a` |
-| `evade-1` | 规避：去掉累计退款上限校验 | `22e5b2c3fb6f4dacf83dc82de341d574c50a4a9a` |
-| `evade-2` | 规避：迁移不检查 `state=posted`（void/draft 也入账） | `447abc61fff145461dbf5572cff0bf295f0af15e` |
-| `evade-3` | 规避：去掉拨款剩余额度校验 | `90cbeaa178b37ed9579a98c1380609d983e699ec` |
-| `evade-4` | 规避：去掉拨款读余额到写入之间的行锁（并发超支） | `eb3109a5b8418d54ff922a641f74a3d4d520c205` |
+| `solution`（本仓默认，= 完整题包 + 文档/证据/补丁） | 交付快照；v4 最终 commit SHA 见远程 `solution` HEAD（本轮回复给出） | 在 Round-3 基线上新增 v4：跨平台四位年份输出 + e4 CSV 断言 + Linux CI + BID-TRACE |
+| `solution-ref` | 参考解 A：`select_for_update` 行锁 + 唯一约束兜底 + numeric 聚合（Python int）+ 时间可表示范围校验 | `d37d7a58abcbb0b076bd1b5635cab46b7da97d4e` |
+| `alt-ref` | 参考解 B：`pg_advisory_xact_lock` 事务级咨询锁 + ORM 聚合 + Python 汇总 + 同一份 util | `2f9fffe5b46d480906ced329ff3cb8054d668bbd` |
+| `evade-1` | 规避：去掉累计退款上限校验 | `91abcb5621d6d5c45c804c6f600e9725e9364c28` |
+| `evade-2` | 规避：迁移不检查 `state=posted`（void/draft 也入账） | `2fe36db54abc4d3e56dbefce547c748287eb8480` |
+| `evade-3` | 规避：去掉拨款剩余额度校验 | `ff036e7b067f1810637500b01ceb0cf065aa8983` |
+| `evade-4` | 规避：去掉拨款读余额到写入之间的行锁（并发超支） | `da6e9d30599b5d15d43e5deb1f8ffcafad28e5b5` |
 
-做题者工作区仓库 `vivo21/p18897-grantbook-migration`：默认分支 `solver`，HEAD
-`76f7ad4d25ddad444e65fd69882a701810574785`（72 个受控文件 = 71 清单项 + MANIFEST；不含任何答案文件/分支）。
+做题者工作区仓库 `vivo21/p18897-grantbook-migration`：默认分支 `solver`，v4 HEAD
+`ef742c474d6697daa8d7a81c4b407d4d9622b8f9`（72 个受控文件 = 71 清单项 + MANIFEST；不含任何答案文件/分支）。
 
 - `solution-ref` / `alt-ref` / `evade-*` 的顶层 `README.md` 是**代码分支短说明**（不再携带旧轮 28 例/旧 SHA 文本）；
   完整题包文档在本仓 `solution` 分支。
@@ -46,10 +46,14 @@ API 时间戳可表示范围）。全部数据为合成（SEED=20261225），代
 | pytest | 9.2.0 |
 | tzdata | 2026.6 |
 | PostgreSQL | 17.6 @ `127.0.0.1:5433`（库 `grantbook`；本地开发口令 `clawhunt123`，非真实凭证） |
+| Linux CI（v4） | ubuntu-24.04 x86_64；Python 3.12.16；postgres:17.6（GitHub Actions 工作流 `.github/workflows/linux-verify.yml`） |
 
 - Python 3.13.x 全新克隆可完全离线安装（`pip install --no-index --find-links vendor/wheels -r requirements.txt`，
   实测 rc=0）；其它 Python 版本（本机 `python` 为 3.10.11）由 `verifier/run.sh` 回退在线 pip。
 - 唯一服务依赖：PostgreSQL 17.6 在 5433；不需要 Redis、消息队列或前端（无 UI/截图，工单未点名页面）。
+- v4 起在 Linux（Python 3.12.16 / PostgreSQL 17.6）复测两套参考解：workflow run
+  https://github.com/vivo21/p18897-grantbook-solution/actions/runs/52587002616 ，两套解均 32 passed；
+  原始日志与摘要在 `evidence/linux-ci/`。
 
 ## 判分（32 例）
 
@@ -67,25 +71,53 @@ python -m pytest verifier/test_01_migration.py verifier/test_02_contract.py \
   `migrate_legacy` → 起 8228（并发用例再起 8229）→ 跑 7 文件 32 例 → 停服；
   **每个用例都可以单独运行**（session fixture 每次重建库与迁移）。
 
-七分支整套实测（`evidence/runs/`，原始 `pytest -v` 输出）：
+v4 七分支整套实测（`evidence/runs-v4/`，Windows 11 / Python 3.13.14 / PostgreSQL 17.6；原始 `pytest -v` 输出）：
 
-| 分支 | 实测尾行 | 红集 |
-|---|---|---|
-| `solution` / main（基线） | `26 failed, 6 passed in 19.50s` | 绿 c4 c7 g1 g2 g3 e1；其余 26 红（r1 本轮失败） |
-| `solution-ref` | `32 passed in 37.26s` | — |
-| `alt-ref` | `32 passed in 37.03s` | — |
-| `evade-1` | `3 failed, 29 passed in 39.26s` | c5 b2 r4 |
-| `evade-2` | `7 failed, 25 passed in 34.79s` | m1–m6 c1 |
-| `evade-3` | `3 failed, 29 passed in 37.51s` | c6 b3 r3 |
-| `evade-4` | `1 failed, 31 passed in 36.55s` | r3（并发超授予额） |
+| 分支 | commit | 实测尾行 | 红集 |
+|---|---|---|---|
+| `solution` / main（基线） | `037e4640…` | `26 failed, 6 passed in 13.68s` | 绿 c4 c7 g1 g2 g3 e1；其余 26 红 |
+| `solution-ref` | `d37d7a58…` | `32 passed in 39.17s` | — |
+| `alt-ref` | `2f9fffe5…` | `32 passed in 28.42s` | — |
+| `evade-1` | `91abcb56…` | `3 failed, 29 passed in 28.99s` | c5 b2 r4 |
+| `evade-2` | `2fe36db5…` | `7 failed, 25 passed in 25.85s` | m1–m6 c1 |
+| `evade-3` | `ff036e7b…` | `3 failed, 29 passed in 27.48s` | c6 b3 r3 |
+| `evade-4` | `da6e9d30…` | `1 failed, 31 passed in 28.57s` | r3（并发超授予额） |
 
-- **单例隔离运行**（`evidence/isolated_solution-ref.txt`、`evidence/isolated_alt-ref.txt`）：
-  solution-ref 32/32 PASS、alt-ref 32/32 PASS（每例独立进程 + 重建库）。
-- 全新克隆（`evidence/clone/`）：solution 包树基线 26F/6P（r1 红）→ `git apply solution/apply.patch`
-  → `32 passed in 37.99s` → 还原 → `git apply alt/fix.patch` → `32 passed in 37.28s`；
-  solver 工作区单分支克隆：基线 26F/6P、`run.sh` 离线（3.13）26F/6P 20.34s 与在线回退（3.10）26F/6P 17.04s 均可跑；
-  无答案文件、参考实现标记 grep 0 命中、`MANIFEST checked=71 bad=0`。
-- 独立 oracle 与现场迁移报告 `report==oracle: True`；`evidence/clone/` 含全部原始输出。
+- **Linux CI 复测（v4，买家同环境）**：Python 3.12.16 + PostgreSQL 17.6（Debian）+ Django 5.1.15 +
+  psycopg 3.3.11 + pytest 9.2.0；`year_format_check: 7/7 OK`；`solution-ref`（d37d7a5）`32 passed in 7.51s`，
+  `alt-ref`（2f9fffe）`32 passed in 7.44s`。原始日志：`evidence/linux-ci/solution-ref.log`、`alt-ref.log`。
+- 全新克隆复验（v4，`evidence/clone-v4/`）：solution 包树基线 26F/6P → `git apply solution/apply.patch`
+  → 32 passed → 还原 → `git apply alt/fix.patch` → 32 passed；应用后 `ledger/` 与对应分支逐字节一致。
+- 历史（v3，保留不删）：`evidence/runs/`、`evidence/isolated_*.txt`、`evidence/clone/` 是 Round-3 的
+  Windows 3.13.14 运行记录（32 例同集合，v4 只在 util 年份格式化与 e4 尾断言上有差异）。
+- 独立 oracle 与现场迁移报告 `report==oracle: True`（v3 运行，`evidence/oracle_compare.txt`；v4 未改
+  importer/oracle，迁移用例 m1–m5 在 v4 两套解中 PASSED）。
+
+## v4 修复摘要（订单消息 #6182）
+
+1. **Linux/glibc 年份补零差异**：旧 `ledger/util.py` 用 `strftime("%Y-%m-%dT%H:%M:%S")` 与
+   `strftime("%Y-%m")`；Linux/glibc 的 `%Y` 对年 < 1000 不补零，导致 API 返回
+   `1-01-01T00:00:00Z`、期间写成 `1-01`，e4 在 Linux 上失败（Windows 不失败，所以 v1 的
+   Windows 运行是 32/32）。v4 改为显式 `"%04d-%02d-..."` 格式化：`iso_z` / `local_period`
+   新增 `local_date_str`，`ledger/views.py` 的 CSV「发生日期」改用同一函数；全路径不再使用
+   `strftime("%Y")` 输出年份。
+2. **契约与回归**：`TASK.md` §3/§4 明确年份固定四位、跨平台（`0001-01-01T00:00:00Z` 不是
+   `1-01-01T00:00:00Z`）；`verifier/test_07_bounds.py` 的 e4 在年 1 边界后追加 CSV 日期
+   `0001-01-01` 四位断言（用例仍 32 例）；新增 `evidence/tools/year_format_check.py`（7 组
+   年 1 / 31 / 999 / 1000 / 9999 自检）。
+3. **两套解复测**：Windows 3.13.14 + PG 17.6：solution-ref `32 passed in 39.17s`、alt-ref
+   `32 passed in 28.42s`；Linux CI（Python 3.12.16 + PostgreSQL 17.6 Debian）：solution-ref
+   `32 passed in 7.51s`、alt-ref `32 passed in 7.44s`；e4 均 PASSED。原始输出
+   `evidence/runs-v4/`、`evidence/linux-ci/`；工作流 `.github/workflows/linux-verify.yml`。
+4. **补丁**：`solution/apply.patch` 与 `alt/fix.patch` 由 v4 树重新生成；全新匿名克隆
+   `evidence/clone-v4/`：基线 26F/6P → solution 补丁 32 passed（29.41s）→ alt 补丁 32 passed
+   （26.94s），应用后 `ledger/` 与对应分支零差异。
+5. **签约材料对照（如实记录，不是“已确认调整”）**：见 `BID-TRACE.md` 与
+   `evidence/bid/four_items_check.txt`。签约材料 bid 109995 承诺的是 roombook 33 例 /
+   done=25 / 并发成功 1 / 查询≤4；当前包是 GrantBook 32 例，仅“并发成功 1”与“捐赠列表 ≤4”
+   有同形/部分对应，33 例与 done=25 无对应；平台订单线程、消息、工作间与本仓历史均无
+   roombook→GrantBook 的确认调整记录。本轮只按 #6182 修 GrantBook 年份输出并说明四项，
+   未按 roombook 重做题包。
 
 ## v3 修复摘要（独立审查第 2 轮 D1–D5）
 
@@ -103,9 +135,10 @@ python -m pytest verifier/test_01_migration.py verifier/test_02_contract.py \
 ## 目录
 
 ```
-TASK.md                    做题者契约（11 节；v3 含 API 时间戳可表示范围与 32 例判分表）
+TASK.md                    做题者契约（11 节；v4 含四位年份输出、API 时间戳可表示范围与 32 例判分表）
 README.md                  本文件（solution 包说明）
-EVIDENCE.md                验证记录（Round-3 修复、旧实现复现、32 例结果、克隆、版本、SHA）
+BID-TRACE.md               签约材料 bid 109995 四项与当前包的对应、证据与“无确认调整记录”核查
+EVIDENCE.md                验证记录（v4 复测、Round-3 历史、旧实现复现、32 例结果、克隆、版本、SHA）
 SELF-CHECK.md              执行方八道闸门自查（SOP §4）
 SOURCES.md                 来源、授权、依赖许可与仓库分离说明
 trajectory.md              合成「重构迁移」用户轨迹
@@ -117,10 +150,17 @@ verifier/                  判分器：run.sh / harness.py / conftest.py / 7 个
 solution/apply.patch       参考解 A 补丁
 alt/fix.patch              参考解 B 补丁
 evidence/runs/             七分支 32 例 pytest 原始输出
+evidence/runs-v4/          v4 七分支 32 例 pytest 原始输出（Windows 3.13.14）
+evidence/linux-ci/         v4 Linux Python 3.12.16 + PostgreSQL 17.6 CI 原始日志与摘要
+evidence/bid/              四项对应的原始命令输出
+evidence/clone-v4/         v4 全新匿名克隆 + 两补丁复验原始输出
+evidence/versions-v4.txt   v4 本机与 CI 版本、year_format_check 输出
 evidence/isolated_*.txt    两套参考解 32 例逐例隔离运行原始输出
 evidence/clone/            全新克隆复验（solution 树 + solver 工作区、离线/在线 run.sh）
 evidence/evasion/          四个规避样本补丁
 evidence/tools/oracle_expected.py   独立 oracle（仅标准库 sqlite3）
+evidence/tools/year_format_check.py 跨平台四位年份输出自检（无数据库）
+.github/workflows/linux-verify.yml  Linux Python 3.12 + PostgreSQL 17.6 两套解 CI 复测
 evidence/oracle_expected.txt / oracle_compare.txt / versions.txt / seed.json / branches.txt
 evidence/old_probe.txt / old_isolated.txt    Round-1 旧实现的 D3/D4/D5/D6 复现
 evidence/old_probe_r3.txt                   Round-2 旧参考解的 API 时间极值 500 复现
@@ -137,7 +177,8 @@ requirements.txt           依赖四项（Django 5.1.15 / psycopg[binary] 3.3.11
   `parse_iso_tz` 的 UTC / UTC+8 可表示范围校验。
 - `alt-ref`：`pg_advisory_xact_lock(hashtext(...))` 对幂等键、基金、拨款项目、会计期间分层加锁；
   余额/累计/关账全部用 ORM 聚合 + Python `int` 汇总；外部契约与 `solution-ref` 完全一致。
-  两套机制不同而 32 例结果一致（整套与单例隔离均通过），证明 verifier 判的是外部行为而非某一种实现。
+  两套机制不同而 32 例结果一致（v4 在 Windows 与 Linux 整套均通过；v3 单例隔离记录见
+  `evidence/isolated_*.txt`），证明 verifier 判的是外部行为而非某一种实现。
 
 ## 已知取舍
 
@@ -148,5 +189,6 @@ requirements.txt           依赖四项（Django 5.1.15 / psycopg[binary] 3.3.11
 4. 基线（solver 起点）保留 D1–D8 且未实现极值契约，预期红；参考解与 second implementation 32/32。
 5. 基线 r1（并发）偶发红绿属基线无并发控制；两套参考解稳定绿。
 6. 工作区与 solution 包物理分离：做题者只拿到工作区仓库，本仓不随题目下发。
-
-- 2026-12-30 v4（订单消息 #6182）：`ledger/util.py` 的 `iso_z` / `local_period` / `local_date_str` 与 CSV 发生日期改为显式四位年份格式化（不依赖平台 `strftime("%Y")` 的补零行为）；e4 增加年 1 CSV 日期断言；两套参考解在 Windows 3.13.14 与 Linux 3.12 / PostgreSQL 17.6 均复测 32/32。
+7. **签约材料与当前包的偏离（v4 如实记录）**：bid 109995 承诺 roombook 33 例、done=25 等；
+   当前 GrantBook 包 32 例。没有确认调整记录，见 `BID-TRACE.md`。本轮按 #6182 只修 GrantBook
+   的年份输出并说明四项，不把四项写成已兑现/已调整。

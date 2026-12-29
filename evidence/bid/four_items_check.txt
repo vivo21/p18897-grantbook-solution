@@ -1,0 +1,62 @@
+# 订单消息 #6182：签约材料四项 vs 当前 GrantBook 包的证据（原始命令输出）
+# 运行于 v4 solution 工作树；bid 原文见平台 bid 109995（本仓 BID-TRACE.md 摘录，未复制价格/完整合同）
+
+## A. 当前 verifier 用例数（7 文件 32 例）
+$ for f in verifier/test_*.py; do printf '%s: %s\n' "$f" "$(grep -c '^def test_' "$f")"; done
+test_01_migration.py: 6
+test_02_contract.py: 7
+test_03_business.py: 5
+test_04_concurrency.py: 5
+test_05_perf.py: 2
+test_06_guards.py: 3
+test_07_bounds.py: 4
+total: 32
+
+## B. done / legacy_done 在 GrantBook 运行时+迁移+判分器+TASK 的命中数
+$ git grep -n -w -E 'done|legacy_done' -- ledger legacy grantbook verifier TASK.md
+(no match)
+exit_code: 1（1 = 无命中）
+
+## C. 当前包旧库种子计数（evidence/seed.json）
+{"donations": 40, "funds": 8, "grants": 10, "payouts": 18}
+oracle report imported/quarantined/balances:
+imported={"disbursements": 8, "donations": 22, "funds": 5, "grants": 5}
+quarantined={"donations": 18, "funds": 3, "grants": 5, "payouts": 10}
+balances={"F-EDU": 33050, "F-GEN": 123291439, "F-HOPE": 27549, "F-OLD": 0, "F-YOUTH": 220000}
+
+## D. 并发断言（verifier/test_04_concurrency.py）
+L25: assert statuses == Counter({200: 9, 201: 1}), statuses
+L52: assert statuses == Counter({409: 9, 201: 1}), statuses
+L80: assert statuses == Counter({201: 5, 422: 5}), statuses
+L124: assert statuses == Counter({201: 5, 422: 5}), statuses
+L153: assert statuses == Counter({200: 5, 201: 1}), statuses
+
+## E. 查询预算断言（verifier/test_05_perf.py）
+L15: def test_p1_fund_list_query_budget():
+L20: assert queries <= 5, "GET /api/funds 执行了 %d 条 SQL（预算 ≤ 5）" % queries
+L32: def test_p2_donation_page_query_budget_and_refund_totals():
+L54: assert queries <= 4, "GET /api/donations 一页 5 条执行了 %d 条 SQL（预算 ≤ 4）" % queries
+
+## F. TASK.md §7 性能契约与 §8 判分表（原文摘录）
+L365: ## 7. 性能契约（真实 SQL 条数，不是耗时）
+L367: `ledger/middleware.py` 的 `QueryCountMiddleware` 在最外层统计本次请求经 Django 连接执行的
+L368: SQL 条数并写入响应头 `X-Grantbook-Queries`。预算（**硬性**，`verifier/test_05_perf.py` 断言）：
+L370: - `GET /api/funds`（5 个基金）：≤ 5 条 SQL；`GET /api/funds?active=true`：≤ 5 条；
+L371: - `GET /api/funds/<code>`：≤ 5 条；
+L372: - `GET /api/donations?fund_code=…&page=1&page_size=5`（第一页与第二页）：≤ 4 条 SQL。
+L374: 禁止在响应头里写固定数字冒充计数（中间件已给定；不得修改中间件）。
+L378: 判分器 `verifier/` 固定 7 个测试文件、**32 个用例**，**不 import 被测应用模块**，只走 `manage.py`、
+L384: | m 迁移 | `test_01_migration.py` | 6 | 基金/捐赠/拨款/支出的导入、金额与时间口径、去重、隔离原因、报告字面量、守恒、重复执行幂等 |
+L385: | c 契约 | `test_02_contract.py` | 7 | 基金/错误体、捐赠创建/重放/409、字段校验文案、基金闸门、退款生命周期、拨款上限、分页与 CSV |
+L386: | b 业务 | `test_03_business.py` | 5 | 台账守恒、分次退款上限、多次拨款余额、关账快照与冻结、CSV 排序与区间 |
+L387: | r 并发 | `test_04_concurrency.py` | 5 | 跨进程同引用并发、并发冲突裁决、并发拨款不超授予额、并发退款不超退、并发关账 |
+L388: | p 性能 | `test_05_perf.py` | 2 | `X-Grantbook-Queries` 预算 |
+L389: | g 回归 | `test_06_guards.py` | 3 | legacy 夹具 sha256 与旧库行数、真 PostgreSQL、唯一/外键约束与无脏缓存列 |
+L390: | e 极值 | `test_07_bounds.py` | 4 | CSV 日期极值（0001-01-01 / 9999-12-31）、金额与 page 的整数上界（422 JSON）、bigint 上限与累计溢出 + 关账数值快照、API 时间戳极值（格式合法但 UTC / UTC+8 越界 → 422 JSON，不落库、不 500；可表示边界 201；年 1 / 年 9999 的 API 与 CSV 日期均为四位年份输出） |
+
+## G. v4 两套解结果尾行（evidence/runs-v4、evidence/linux-ci）
+Windows solution-ref: ============================= 32 passed in 39.17s =============================
+Windows alt-ref: ============================= 32 passed in 28.42s =============================
+Linux solution-ref: 32 passed in 7.51s（Python 3.12.16 / PostgreSQL 17.6）
+Linux alt-ref: 32 passed in 7.44s（Python 3.12.16 / PostgreSQL 17.6）
+e4 在两套解 Windows + Linux 均 PASSED（新增年 1 CSV 日期四位断言）
