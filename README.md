@@ -25,7 +25,7 @@ API 时间戳可表示范围）。全部数据为合成（SEED=20261225），代
 | `evade-4` | 规避：去掉拨款读余额到写入之间的行锁（并发超支） | `da6e9d30599b5d15d43e5deb1f8ffcafad28e5b5` |
 
 做题者工作区仓库 `vivo21/p18897-grantbook-migration`：默认分支 `solver`，v4 HEAD
-`ef742c474d6697daa8d7a81c4b407d4d9622b8f9`（72 个受控文件 = 71 清单项 + MANIFEST；不含任何答案文件/分支）。
+`460884960015799d113c8174cf12798c58b5564e`（72 个受控文件 = 71 清单项 + MANIFEST；不含任何答案文件/分支）。
 
 - `solution-ref` / `alt-ref` / `evade-*` 的顶层 `README.md` 是**代码分支短说明**（不再携带旧轮 28 例/旧 SHA 文本）；
   完整题包文档在本仓 `solution` 分支。

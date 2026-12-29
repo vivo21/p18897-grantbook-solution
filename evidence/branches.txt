@@ -5,7 +5,7 @@ evade-1=91abcb5621d6d5c45c804c6f600e9725e9364c28
 evade-2=2fe36db54abc4d3e56dbefce547c748287eb8480
 evade-3=ff036e7b067f1810637500b01ceb0cf065aa8983
 evade-4=da6e9d30599b5d15d43e5deb1f8ffcafad28e5b5
-solver=ef742c474d6697daa8d7a81c4b407d4d9622b8f9
+solver=460884960015799d113c8174cf12798c58b5564e
 # solution branch (main) HEAD: see remote refs/heads/solution (v4 docs/evidence commit on top of code fix 612de27)
 # v3 history (superseded): solution 3a2492c562cf6ab8a07b6478b8b476a1774518de;
 #   solution-ref bd74cd0385c1556453e7eb26d868bbc42e06a385; alt-ref 8cc426b35733d58f5d98a153bc2f3ad1ee33955a;
