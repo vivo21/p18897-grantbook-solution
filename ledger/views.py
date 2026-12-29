@@ -14,7 +14,7 @@ from django.http import HttpResponse, JsonResponse
 
 from . import services
 from .errors import ApiError
-from .util import CST, local_day_end_utc, local_day_start_utc
+from .util import local_date_str, local_day_end_utc, local_day_start_utc
 
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _KIND_LABELS = {"donation": "捐赠", "refund": "退款", "disbursement": "拨款"}
@@ -210,7 +210,7 @@ def ledger_csv(request):
     with connection.cursor() as cur:
         cur.execute(sql, params)
         for code, occurred_at, kind, amount_cents, ref in cur.fetchall():
-            local_date = occurred_at.astimezone(CST).strftime("%Y-%m-%d")
+            local_date = local_date_str(occurred_at)
             writer.writerow([code, local_date, _KIND_LABELS.get(kind, kind), amount_cents, ref])
     response = HttpResponse(buffer.getvalue().encode("utf-8"), content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="ledger.csv"'

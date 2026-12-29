@@ -74,7 +74,8 @@ def parse_time(text):
 
 
 def period_of(dt):
-    return dt.astimezone(CST).strftime("%Y-%m")
+    local = dt.astimezone(CST)
+    return "%04d-%02d" % (local.year, local.month)
 
 
 def add(q, table, row_id, reason):
