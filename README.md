@@ -148,3 +148,5 @@ requirements.txt           依赖四项（Django 5.1.15 / psycopg[binary] 3.3.11
 4. 基线（solver 起点）保留 D1–D8 且未实现极值契约，预期红；参考解与 second implementation 32/32。
 5. 基线 r1（并发）偶发红绿属基线无并发控制；两套参考解稳定绿。
 6. 工作区与 solution 包物理分离：做题者只拿到工作区仓库，本仓不随题目下发。
+
+- 2026-12-30 v4（订单消息 #6182）：`ledger/util.py` 的 `iso_z` / `local_period` / `local_date_str` 与 CSV 发生日期改为显式四位年份格式化（不依赖平台 `strftime("%Y")` 的补零行为）；e4 增加年 1 CSV 日期断言；两套参考解在 Windows 3.13.14 与 Linux 3.12 / PostgreSQL 17.6 均复测 32/32。
