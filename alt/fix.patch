@@ -924,7 +924,7 @@ index c25a723..0fcb8ac 100644
 +        PeriodClose.objects.bulk_create(to_create)
 +    return {"period": period, "replayed": False, "snapshots": snapshots}, 201
 diff --git a/ledger/views.py b/ledger/views.py
-index 9217ea6..78b80cc 100644
+index 9673801..bd2cb34 100644
 --- a/ledger/views.py
 +++ b/ledger/views.py
 @@ -1,30 +1,27 @@
@@ -954,8 +954,8 @@ index 9217ea6..78b80cc 100644
  from . import services
  from .errors import ApiError
 -from .models import Disbursement, Donation, Fund, Grant, LedgerEntry, PeriodClose, Refund
--from .util import CST, iso_z, local_day_end_utc, local_day_start_utc, local_period
-+from .util import CST, local_day_end_utc, local_day_start_utc
+-from .util import iso_z, local_date_str, local_day_end_utc, local_day_start_utc, local_period
++from .util import local_date_str, local_day_end_utc, local_day_start_utc
  
  _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 -_PERIOD_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")

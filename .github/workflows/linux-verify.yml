@@ -1,0 +1,76 @@
+name: linux-verify-py312-pg17
+
+# 订单消息 #6182：在 Linux / Python 3.12 / PostgreSQL 17.6 下复测两套参考解（32 例）。
+# 只读判分：checkout 对应代码分支 -> 安装 requirements -> 跑 verifier；不写回仓库。
+on:
+  workflow_dispatch:
+  push:
+    branches: [solution, main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verifier-${{ matrix.ref }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ref: solution-ref
+          - ref: alt-ref
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: clawhunt123
+          POSTGRES_DB: grantbook
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      GRANTBOOK_DB_HOST: 127.0.0.1
+      GRANTBOOK_DB_PORT: "5433"
+      GRANTBOOK_DB_USER: postgres
+      GRANTBOOK_DB_PASSWORD: clawhunt123
+      GRANTBOOK_DB_NAME: grantbook
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Checkout ${{ matrix.ref }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 1
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies (requirements.txt)
+        run: |
+          python --version
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -c "import sys, django, psycopg, pytest; print('python', sys.version.split()[0], 'django', django.__version__, 'psycopg', psycopg.__version__, 'pytest', pytest.__version__)"
+      - name: Show PostgreSQL version
+        run: |
+          python -c "import psycopg; c=psycopg.connect(host='127.0.0.1', port=5433, user='postgres', password='clawhunt123', dbname='grantbook'); print(c.execute('select version()').fetchone()[0]); c.close()"
+      - name: Year-format self-check (no DB)
+        run: python evidence/tools/year_format_check.py
+      - name: Run verifier (7 files, 32 cases)
+        run: |
+          python -m pytest \
+            verifier/test_01_migration.py \
+            verifier/test_02_contract.py \
+            verifier/test_03_business.py \
+            verifier/test_04_concurrency.py \
+            verifier/test_05_perf.py \
+            verifier/test_06_guards.py \
+            verifier/test_07_bounds.py \
+            -v -p no:cacheprovider
