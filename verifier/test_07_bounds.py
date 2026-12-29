@@ -1,6 +1,7 @@
-"""e 组（3 例）：合法极值输入不产生 HTML 500 —— CSV 日期极值、金额/页号整数上界、bigint 上限与累计溢出。"""
+"""e 组（4 例）：合法极值输入不产生 HTML 500 —— CSV 日期极值、金额/页号整数上界、bigint 上限与累计溢出、API 时间戳极值。"""
 import csv
 import io
+import re
 
 import harness as H
 
@@ -266,3 +267,11 @@ def test_e4_api_extreme_timestamps_are_422_json_not_500():
     )
     assert r.status == 201 and r.json["paid_at"] == "9999-12-31T02:00:00Z", r
     assert H.scalar("SELECT period FROM ledger_ledgerentry WHERE ref='e4-d-max' AND kind='disbursement'") == "9999-12"
+
+    # CSV「发生日期」同样固定四位年份（Linux/glibc 的 strftime("%Y") 会把 0001 年写成 1-01-01）
+    r = H.get("/api/reports/ledger.csv?from=0001-01-01&to=0001-01-02")
+    assert r.status == 200, r
+    rows = list(csv.reader(io.StringIO(r.text)))
+    dates = [row[1] for row in rows[1:]]
+    assert "0001-01-01" in dates, dates
+    assert all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) for d in dates), dates
