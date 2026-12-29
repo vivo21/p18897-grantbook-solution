@@ -14,17 +14,30 @@ _NAIVE_DT = re.compile(r"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$")
 
 
 def iso_z(dt):
-    """UTC ISO8601，整秒不带小数；有微秒时保留 6 位。统一以 Z 结尾。"""
+    """UTC ISO8601，整秒不带小数；有微秒时保留 6 位。统一以 Z 结尾。
+
+    年份固定四位零填充（如 0001-01-01T00:00:00Z）。不用 strftime("%Y")：
+    Linux/glibc 的 %Y 对年 < 1000 不补零，会把 0001 年写成 1-01-01。
+    """
     dt = dt.astimezone(UTC)
-    base = dt.strftime("%Y-%m-%dT%H:%M:%S")
+    base = "%04d-%02d-%02dT%02d:%02d:%02d" % (
+        dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second,
+    )
     if dt.microsecond:
         base += ".%06d" % dt.microsecond
     return base + "Z"
 
 
 def local_period(dt):
-    """会计期间 = 发生时刻在 UTC+8 下的自然月 YYYY-MM。"""
-    return dt.astimezone(CST).strftime("%Y-%m")
+    """会计期间 = 发生时刻在 UTC+8 下的自然月 YYYY-MM（年份固定四位）。"""
+    local = dt.astimezone(CST)
+    return "%04d-%02d" % (local.year, local.month)
+
+
+def local_date_str(dt):
+    """UTC+8 本地日期 YYYY-MM-DD（年份固定四位；CSV「发生日期」用）。"""
+    local = dt.astimezone(CST)
+    return "%04d-%02d-%02d" % (local.year, local.month, local.day)
 
 
 def local_day_end_utc(day):

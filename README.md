@@ -11,3 +11,5 @@
 - 与 `solution` 分支的关系：`alt/fix.patch` 应用后 `ledger/` 树与本分支逐字节一致。
 - 判分：与 `solution` 分支同一份 verifier（7 个测试文件 32 例：m/c/b/r/p/g/e）；
   本分支整套 32/32、32 例逐例隔离 32/32，原始输出在 solution 分支 `evidence/`。
+
+- 2026-12-30 v4（订单消息 #6182）：`ledger/util.py` 的 `iso_z` / `local_period` / `local_date_str` 与 CSV 发生日期改为显式四位年份格式化（不依赖平台 `strftime("%Y")` 的补零行为）；e4 增加年 1 CSV 日期断言；两套参考解在 Windows 3.13.14 与 Linux 3.12 / PostgreSQL 17.6 均复测 32/32。
